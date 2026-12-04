@@ -1,0 +1,38 @@
+name: Instagram AI Automation
+on:
+  schedule:
+    # Runs every 30 minutes (~45 mins/day total = well under 2,000 mins/month)
+    - cron: '*/30 * * * *'
+  workflow_dispatch: # Lets you test manually anytime
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Run Instagram Bot
+        env:
+          GEMINIAPIKEY: ${{ secrets.GEMINIAPIKEY }}
+          NVIDIAKEY: ${{ secrets.NVIDIAKEY }}
+          IGACCESSTOKEN: ${{ secrets.IGACCESSTOKEN }}
+          IGUSERID: ${{ secrets.IGUSERID }}
+        run: python bot.py
+
+      - name: Save bot memory (state.json)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@://github.com"
+          git add state.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update bot state" && git push)
