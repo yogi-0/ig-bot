@@ -4,6 +4,23 @@ on:
   schedule:
     - cron: "15 * * * *"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "What should the bot do?"
+        type: choice
+        required: true
+        options:
+          - suggest
+          - models
+          - catalog
+          - preview
+          - image
+          - reel
+          - comments
+      topic:
+        description: "Topic for an image or Reel; leave blank to use a news headline"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -13,37 +30,73 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  run-bot:
+  bot:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Install dependencies
-        run: pip install requests Pillow
-
+      - uses: actions/setup-node@v4
+        if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'reel' || inputs.mode == 'preview')
+        with:
+          node-version: "22"
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Install Reel dependencies
+        if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'reel' || inputs.mode == 'preview')
+        run: |
+          npm ci
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Test bot
+        run: python -m unittest -q test_bot
       - name: Run bot
         env:
+          CONTENT_MODE: ${{ github.event_name == 'schedule' && 'comments' || inputs.mode }}
+          CONTENT_TOPIC: ${{ inputs.topic }}
+          FREE_TIER_CONFIRMED: ${{ vars.FREE_TIER_CONFIRMED }}
+          GEMINI_MODELS: ${{ vars.GEMINI_MODELS || 'gemini-4-hydrogen' }}
+          GROQ_MODELS: ${{ vars.GROQ_MODELS || 'llama-3.3-70b-versatile,llama-3.1-8b-instant' }}
+          NVIDIA_MODELS: ${{ vars.NVIDIA_MODELS || 'google/gemma-3-4b-it' }}
+          AI_MODELS_CAPTION: ${{ vars.AI_MODELS_CAPTION }}
+          AI_MODELS_IMAGE_PROMPT: ${{ vars.AI_MODELS_IMAGE_PROMPT }}
+          AI_MODELS_REEL_SCRIPT: ${{ vars.AI_MODELS_REEL_SCRIPT }}
+          AI_MODELS_COMMENT_REPLY: ${{ vars.AI_MODELS_COMMENT_REPLY }}
           GEMINIAPIKEY: ${{ secrets.GEMINIAPIKEY }}
+          GROQAPIKEY: ${{ secrets.GROQAPIKEY }}
           NVIDIAKEY: ${{ secrets.NVIDIAKEY }}
           POLLINATIONSKEY: ${{ secrets.POLLINATIONSKEY }}
           IGACCESSTOKEN: ${{ secrets.IGACCESSTOKEN }}
           IGUSERID: ${{ secrets.IGUSERID }}
-        run: python bot.py
-
-      - name: Save state
+        run: python bot.py --mode "$CONTENT_MODE" --topic "$CONTENT_TOPIC"
+      - name: Save Reel preview
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-preview
+          path: build/reel.mp4
+          if-no-files-found: error
+      - name: Save model catalog
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.mode == 'catalog'
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-catalog
+          path: model_catalog.json
+          if-no-files-found: warn
+      - name: Save state and model statistics
         if: always()
         run: |
-          if [ ! -f state.json ]; then
+          files=()
+          if [ -f state.json ]; then files+=(state.json); fi
+          if [ -f model_stats.json ]; then files+=(model_stats.json); fi
+          if [ "${#files[@]}" -eq 0 ]; then
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add state.json
+          git add -- "${files[@]}"
           if git diff --cached --quiet; then
             exit 0
           fi
