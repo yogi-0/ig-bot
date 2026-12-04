@@ -1,16 +1,18 @@
 import os, json, time, urllib.parse, requests
 from datetime import datetime, timezone
 
-GEMINI_KEY = os.environ["GEMINIAPIKEY"]
-NVIDIA_KEY = os.environ["NVIDIAKEY"]
-IG_TOKEN = os.environ["IGACCESSTOKEN"]
-IG_USER_ID = os.environ["IGUSERID"]
+GEMINI_KEY = os.environ["GEMINIAPIKEY"].strip()
+NVIDIA_KEY = os.environ["NVIDIAKEY"].strip()
+IG_TOKEN = os.environ["IGACCESSTOKEN"].strip()
+IG_USER_ID = os.environ["IGUSERID"].strip()
+
 GRAPH_URL = "https://facebook.com"
+GEMINI_ENDPOINT = "https://googleapis.com"
+NVIDIA_ENDPOINT = "https://nvidia.com"
 STATE_FILE = "state.json"
 
-# Customize your niche and daily posting hour (UTC). Note: 13:00 UTC = 6:30 PM IST
 NICHE = "tech, AI productivity, and futuristic gadgets"
-POST_HOUR_UTC = 13 
+POST_HOUR_UTC = 13  # 13:00 UTC = 6:30 PM IST
 
 def load_state():
     if os.path.exists(STATE_FILE):
@@ -19,7 +21,6 @@ def load_state():
     return {"last_post_date": "", "replied_comments": []}
 
 def save_state(state):
-    # Keep only the last 200 replied comment IDs to keep the file tiny
     state["replied_comments"] = state["replied_comments"][-200:]
     with open(STATE_FILE, "w") as f:
         json.dump(state, f, indent=2)
@@ -28,7 +29,8 @@ def ask_ai(prompt):
     # 1. Try Google Gemini first
     try:
         r = requests.post(
-            f"https://googleapis.com{GEMINI_KEY}",
+            GEMINI_ENDPOINT,
+            params={"key": GEMINI_KEY},
             json={"contents": [{"parts": [{"text": prompt}]}]},
             timeout=25
         )
@@ -39,7 +41,7 @@ def ask_ai(prompt):
 
     # 2. Fallback to NVIDIA NIM
     r = requests.post(
-        "https://nvidia.com",
+        NVIDIA_ENDPOINT,
         headers={"Authorization": f"Bearer {NVIDIA_KEY}"},
         json={
             "model": "meta/llama-3.1-70b-instruct",
@@ -48,7 +50,8 @@ def ask_ai(prompt):
         },
         timeout=25
     )
-    r.raise_for_status()
+    if not r.ok:
+        raise RuntimeError(f"NVIDIA NIM error {r.status_code}: {r.text}")
     return r.json()["choices"][0]["message"]["content"].strip()
 
 def create_and_publish_post(state):
@@ -63,11 +66,9 @@ def create_and_publish_post(state):
     image_prompt = ask_ai(f"Write a short, vivid 12-word visual prompt for an aesthetic Instagram square photo about {NICHE}. Output ONLY the visual prompt, no quotes.")
     caption = ask_ai(f"Write an engaging, punchy Instagram caption (2-3 sentences + 5 relevant hashtags) matching this image idea: '{image_prompt}'. Output ONLY the caption.")
 
-    # Free public image URL generated on the fly (required by Meta Graph API)
     encoded_prompt = urllib.parse.quote(image_prompt)
     image_url = f"https://pollinations.ai{encoded_prompt}?width=1080&height=1080&nologo=true"
 
-    # Step A: Create IG Media Container
     c_res = requests.post(
         f"{GRAPH_URL}/{IG_USER_ID}/media",
         params={"image_url": image_url, "caption": caption, "access_token": IG_TOKEN}
@@ -81,7 +82,6 @@ def create_and_publish_post(state):
     print(f"Container created ({creation_id}). Waiting 15s for Instagram to process image...")
     time.sleep(15)
 
-    # Step B: Publish Media Container
     p_res = requests.post(
         f"{GRAPH_URL}/{IG_USER_ID}/media_publish",
         params={"creation_id": creation_id, "access_token": IG_TOKEN}
