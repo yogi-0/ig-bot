@@ -1,0 +1,99 @@
+{
+  "tasks": {
+    "reel_script": {
+      "calls": 1,
+      "models": {
+        "gemini/gemini-4-hydrogen": {
+          "successes": 0,
+          "failures": 1,
+          "recent": [
+            {
+              "ok": false,
+              "seconds": 3.004
+            }
+          ],
+          "last_error": "probe: timeout"
+        },
+        "groq/llama-3.3-70b-versatile": {
+          "successes": 0,
+          "failures": 1,
+          "recent": [
+            {
+              "ok": false,
+              "seconds": 0.095
+            }
+          ],
+          "last_error": "probe: HTTP 404"
+        },
+        "groq/llama-3.1-8b-instant": {
+          "successes": 0,
+          "failures": 1,
+          "recent": [
+            {
+              "ok": false,
+              "seconds": 0.038
+            }
+          ],
+          "last_error": "probe: HTTP 404"
+        },
+        "nvidia/google/gemma-3-4b-it": {
+          "successes": 0,
+          "failures": 1,
+          "recent": [
+            {
+              "ok": false,
+              "seconds": 0.145
+            }
+          ],
+          "last_error": "probe: HTTP 404"
+        }
+      }
+    }
+  },
+  "health": {
+    "gemini/gemini-4-hydrogen": {
+      "successes": 0,
+      "failures": 1,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 3.004
+        }
+      ],
+      "last_error": "timeout"
+    },
+    "groq/llama-3.3-70b-versatile": {
+      "successes": 0,
+      "failures": 1,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.095
+        }
+      ],
+      "last_error": "HTTP 404"
+    },
+    "groq/llama-3.1-8b-instant": {
+      "successes": 0,
+      "failures": 1,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.038
+        }
+      ],
+      "last_error": "HTTP 404"
+    },
+    "nvidia/google/gemma-3-4b-it": {
+      "successes": 0,
+      "failures": 1,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.145
+        }
+      ],
+      "last_error": "HTTP 404"
+    }
+  }
+}
