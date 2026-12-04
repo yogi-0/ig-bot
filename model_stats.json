@@ -1,7 +1,7 @@
 {
   "tasks": {
     "reel_script": {
-      "calls": 1,
+      "calls": 2,
       "models": {
         "gemini/gemini-4-hydrogen": {
           "successes": 0,
@@ -46,6 +46,54 @@
             }
           ],
           "last_error": "probe: HTTP 404"
+        },
+        "gemini/gemma-4-26b-a4b-it": {
+          "successes": 0,
+          "failures": 1,
+          "recent": [
+            {
+              "ok": false,
+              "seconds": 10.986,
+              "generation_seconds": 10.986
+            }
+          ],
+          "last_error": "JSONDecodeError"
+        },
+        "gemini/gemini-flash-lite-latest": {
+          "successes": 0,
+          "failures": 1,
+          "recent": [
+            {
+              "ok": false,
+              "seconds": 1.193,
+              "generation_seconds": 1.193
+            }
+          ],
+          "last_error": "JSONDecodeError"
+        },
+        "gemini/gemini-3-flash-preview": {
+          "successes": 0,
+          "failures": 1,
+          "recent": [
+            {
+              "ok": false,
+              "seconds": 7.468,
+              "generation_seconds": 7.468
+            }
+          ],
+          "last_error": "JSONDecodeError"
+        },
+        "gemini/gemini-3.1-flash-lite-preview": {
+          "successes": 1,
+          "failures": 0,
+          "recent": [
+            {
+              "ok": true,
+              "seconds": 2.623,
+              "generation_seconds": 2.623
+            }
+          ],
+          "last_error": ""
         }
       }
     }
@@ -53,8 +101,12 @@
   "health": {
     "gemini/gemini-4-hydrogen": {
       "successes": 0,
-      "failures": 2,
+      "failures": 3,
       "recent": [
+        {
+          "ok": false,
+          "seconds": 3.004
+        },
         {
           "ok": false,
           "seconds": 3.004
@@ -90,7 +142,7 @@
     },
     "nvidia/google/gemma-3-4b-it": {
       "successes": 0,
-      "failures": 2,
+      "failures": 3,
       "recent": [
         {
           "ok": false,
@@ -99,47 +151,67 @@
         {
           "ok": false,
           "seconds": 0.065
+        },
+        {
+          "ok": false,
+          "seconds": 0.05
         }
       ],
       "last_error": "HTTP 404"
     },
     "gemini/gemini-2.5-flash-preview-tts": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.251
+        },
+        {
+          "ok": false,
+          "seconds": 0.1
         }
       ],
       "last_error": "HTTP 400"
     },
     "gemini/gemini-2.5-pro-preview-tts": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.097
+        },
+        {
+          "ok": false,
+          "seconds": 0.065
         }
       ],
       "last_error": "HTTP 429"
     },
     "gemini/gemma-4-26b-a4b-it": {
-      "successes": 1,
+      "successes": 2,
       "failures": 0,
       "recent": [
         {
           "ok": true,
           "seconds": 1.096
+        },
+        {
+          "ok": true,
+          "seconds": 0.951
         }
       ],
       "last_error": ""
     },
     "gemini/gemma-4-31b-it": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
+        {
+          "ok": false,
+          "seconds": 3.004
+        },
         {
           "ok": false,
           "seconds": 3.004
@@ -149,8 +221,12 @@
     },
     "gemini/gemini-flash-latest": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
+        {
+          "ok": false,
+          "seconds": 3.004
+        },
         {
           "ok": false,
           "seconds": 3.004
@@ -159,174 +235,268 @@
       "last_error": "timeout"
     },
     "gemini/gemini-flash-lite-latest": {
-      "successes": 0,
+      "successes": 1,
       "failures": 1,
       "recent": [
         {
           "ok": false,
           "seconds": 3.004
+        },
+        {
+          "ok": true,
+          "seconds": 0.899
         }
       ],
-      "last_error": "timeout"
+      "last_error": ""
     },
     "gemini/gemini-pro-latest": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.091
+        },
+        {
+          "ok": false,
+          "seconds": 0.057
         }
       ],
       "last_error": "HTTP 429"
     },
     "gemini/gemini-2.5-pro": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.104
+        },
+        {
+          "ok": false,
+          "seconds": 0.079
         }
       ],
       "last_error": "HTTP 404"
     },
     "gemini/gemini-2.5-flash": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.098
+        },
+        {
+          "ok": false,
+          "seconds": 0.074
         }
       ],
       "last_error": "HTTP 404"
     },
     "gemini/gemini-2.5-flash-lite": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.097
+        },
+        {
+          "ok": false,
+          "seconds": 0.059
         }
       ],
       "last_error": "HTTP 404"
     },
     "gemini/gemini-2.5-flash-image": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.099
+        },
+        {
+          "ok": false,
+          "seconds": 0.058
         }
       ],
       "last_error": "HTTP 429"
     },
     "gemini/gemini-3-flash-preview": {
-      "successes": 1,
+      "successes": 2,
       "failures": 0,
       "recent": [
         {
           "ok": true,
           "seconds": 1.075
+        },
+        {
+          "ok": true,
+          "seconds": 1.519
         }
       ],
       "last_error": ""
     },
     "gemini/gemini-3.1-pro-preview": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.085
+        },
+        {
+          "ok": false,
+          "seconds": 0.062
         }
       ],
       "last_error": "HTTP 429"
     },
     "gemini/gemini-3.1-pro-preview-customtools": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.086
+        },
+        {
+          "ok": false,
+          "seconds": 0.069
         }
       ],
       "last_error": "HTTP 429"
     },
     "gemini/gemini-3.1-flash-lite-preview": {
-      "successes": 1,
+      "successes": 2,
       "failures": 0,
       "recent": [
         {
           "ok": true,
           "seconds": 2.867
+        },
+        {
+          "ok": true,
+          "seconds": 2.643
         }
       ],
       "last_error": ""
     },
     "gemini/gemini-3.1-flash-lite": {
-      "successes": 1,
+      "successes": 2,
       "failures": 0,
       "recent": [
         {
           "ok": true,
           "seconds": 0.676
+        },
+        {
+          "ok": true,
+          "seconds": 0.483
         }
       ],
       "last_error": ""
     },
     "gemini/gemini-3-pro-image-preview": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.072
+        },
+        {
+          "ok": false,
+          "seconds": 0.062
         }
       ],
       "last_error": "HTTP 429"
     },
     "gemini/gemini-3-pro-image": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.074
+        },
+        {
+          "ok": false,
+          "seconds": 0.046
         }
       ],
       "last_error": "HTTP 429"
     },
     "gemini/nano-banana-pro-preview": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.064
+        },
+        {
+          "ok": false,
+          "seconds": 0.05
         }
       ],
       "last_error": "HTTP 429"
     },
     "gemini/gemini-3.1-flash-image-preview": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.082
+        },
+        {
+          "ok": false,
+          "seconds": 0.042
         }
       ],
       "last_error": "HTTP 429"
     },
     "gemini/gemini-3.1-flash-image": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
+        {
+          "ok": false,
+          "seconds": 0.071
+        },
+        {
+          "ok": false,
+          "seconds": 0.06
+        }
+      ],
+      "last_error": "HTTP 429"
+    },
+    "gemini/gemini-3.1-flash-lite-image": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.083
+        },
+        {
+          "ok": false,
+          "seconds": 0.066
+        }
+      ],
+      "last_error": "HTTP 429"
+    },
+    "gemini/gemini-nano-banana-2.1": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.055
+        },
         {
           "ok": false,
           "seconds": 0.071
@@ -334,32 +504,14 @@
       ],
       "last_error": "HTTP 429"
     },
-    "gemini/gemini-3.1-flash-lite-image": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.083
-        }
-      ],
-      "last_error": "HTTP 429"
-    },
-    "gemini/gemini-nano-banana-2.1": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.055
-        }
-      ],
-      "last_error": "HTTP 429"
-    },
     "gemini/gemini-3.5-flash": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
+        {
+          "ok": false,
+          "seconds": 3.004
+        },
         {
           "ok": false,
           "seconds": 3.004
@@ -368,64 +520,103 @@
       "last_error": "timeout"
     },
     "gemini/gemini-3.5-flash-lite": {
-      "successes": 1,
+      "successes": 2,
       "failures": 0,
       "recent": [
         {
           "ok": true,
           "seconds": 0.892
+        },
+        {
+          "ok": true,
+          "seconds": 0.535
         }
       ],
       "last_error": ""
     },
     "gemini/gemini-omni-flash-preview": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.083
+        },
+        {
+          "ok": false,
+          "seconds": 0.063
         }
       ],
       "last_error": "HTTP 429"
     },
     "gemini/gemini-omni-1.1-flash": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.083
+        },
+        {
+          "ok": false,
+          "seconds": 0.056
         }
       ],
       "last_error": "HTTP 429"
     },
     "gemini/gemini-omni-1.2-flash": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.064
+        },
+        {
+          "ok": false,
+          "seconds": 0.061
         }
       ],
       "last_error": "HTTP 429"
     },
     "gemini/gemini-3.5-transcribe": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.255
+        },
+        {
+          "ok": false,
+          "seconds": 0.1
         }
       ],
       "last_error": "ValueError"
     },
     "gemini/gemini-3.6-flash": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
+        {
+          "ok": false,
+          "seconds": 3.001
+        },
+        {
+          "ok": false,
+          "seconds": 3.003
+        }
+      ],
+      "last_error": "timeout"
+    },
+    "gemini/gemini-3.7-flash": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 3.004
+        },
         {
           "ok": false,
           "seconds": 3.001
@@ -433,21 +624,14 @@
       ],
       "last_error": "timeout"
     },
-    "gemini/gemini-3.7-flash": {
+    "gemini/gemini-3.8-flash": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 3.004
-        }
-      ],
-      "last_error": "timeout"
-    },
-    "gemini/gemini-3.8-flash": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
+        },
         {
           "ok": false,
           "seconds": 3.004
@@ -457,162 +641,27 @@
     },
     "gemini/gemini-4-argon": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.136
+        },
+        {
+          "ok": false,
+          "seconds": 0.076
         }
       ],
       "last_error": "HTTP 404"
     },
     "gemini/gemini-4-carbon": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.07
-        }
-      ],
-      "last_error": "HTTP 429"
-    },
-    "gemini/gemini-4-neon": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.07
-        }
-      ],
-      "last_error": "HTTP 429"
-    },
-    "gemini/lyria-3-clip-preview": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.074
-        }
-      ],
-      "last_error": "HTTP 429"
-    },
-    "gemini/lyria-3-pro-preview": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.072
-        }
-      ],
-      "last_error": "HTTP 429"
-    },
-    "gemini/lyria-3.5": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.076
-        }
-      ],
-      "last_error": "HTTP 429"
-    },
-    "gemini/gemini-3.1-flash-tts-preview": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.291
-        }
-      ],
-      "last_error": "HTTP 400"
-    },
-    "gemini/gemini-3.8-flash-tts": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 3.002
-        }
-      ],
-      "last_error": "timeout"
-    },
-    "gemini/gemini-3.8-flash-lite-tts": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 2.02
-        }
-      ],
-      "last_error": "KeyError"
-    },
-    "gemini/gemini-robotics-er-2-preview": {
-      "successes": 1,
-      "failures": 0,
-      "recent": [
-        {
-          "ok": true,
-          "seconds": 0.768
-        }
-      ],
-      "last_error": ""
-    },
-    "gemini/gemini-2.5-computer-use-preview-10-2025": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.072
-        }
-      ],
-      "last_error": "HTTP 429"
-    },
-    "gemini/antigravity-preview-05-2026": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.258
-        }
-      ],
-      "last_error": "HTTP 400"
-    },
-    "gemini/antigravity-preview-09-2026": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.365
-        }
-      ],
-      "last_error": "HTTP 400"
-    },
-    "gemini/antigravity-preview-latest": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.275
-        }
-      ],
-      "last_error": "HTTP 400"
-    },
-    "gemini/deep-research-max-preview-04-2026": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
+        },
         {
           "ok": false,
           "seconds": 0.056
@@ -620,164 +669,374 @@
       ],
       "last_error": "HTTP 429"
     },
+    "gemini/gemini-4-neon": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.07
+        },
+        {
+          "ok": false,
+          "seconds": 0.064
+        }
+      ],
+      "last_error": "HTTP 429"
+    },
+    "gemini/lyria-3-clip-preview": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.074
+        },
+        {
+          "ok": false,
+          "seconds": 0.058
+        }
+      ],
+      "last_error": "HTTP 429"
+    },
+    "gemini/lyria-3-pro-preview": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.072
+        },
+        {
+          "ok": false,
+          "seconds": 0.081
+        }
+      ],
+      "last_error": "HTTP 429"
+    },
+    "gemini/lyria-3.5": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.076
+        },
+        {
+          "ok": false,
+          "seconds": 0.053
+        }
+      ],
+      "last_error": "HTTP 429"
+    },
+    "gemini/gemini-3.1-flash-tts-preview": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.291
+        },
+        {
+          "ok": false,
+          "seconds": 0.116
+        }
+      ],
+      "last_error": "HTTP 400"
+    },
+    "gemini/gemini-3.8-flash-tts": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 3.002
+        },
+        {
+          "ok": false,
+          "seconds": 1.888
+        }
+      ],
+      "last_error": "KeyError"
+    },
+    "gemini/gemini-3.8-flash-lite-tts": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 2.02
+        },
+        {
+          "ok": false,
+          "seconds": 1.447
+        }
+      ],
+      "last_error": "KeyError"
+    },
+    "gemini/gemini-robotics-er-2-preview": {
+      "successes": 2,
+      "failures": 0,
+      "recent": [
+        {
+          "ok": true,
+          "seconds": 0.768
+        },
+        {
+          "ok": true,
+          "seconds": 0.563
+        }
+      ],
+      "last_error": ""
+    },
+    "gemini/gemini-2.5-computer-use-preview-10-2025": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.072
+        },
+        {
+          "ok": false,
+          "seconds": 0.049
+        }
+      ],
+      "last_error": "HTTP 429"
+    },
+    "gemini/antigravity-preview-05-2026": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.258
+        },
+        {
+          "ok": false,
+          "seconds": 0.062
+        }
+      ],
+      "last_error": "HTTP 400"
+    },
+    "gemini/antigravity-preview-09-2026": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.365
+        },
+        {
+          "ok": false,
+          "seconds": 0.055
+        }
+      ],
+      "last_error": "HTTP 400"
+    },
+    "gemini/antigravity-preview-latest": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.275
+        },
+        {
+          "ok": false,
+          "seconds": 0.081
+        }
+      ],
+      "last_error": "HTTP 400"
+    },
+    "gemini/deep-research-max-preview-04-2026": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.056
+        },
+        {
+          "ok": false,
+          "seconds": 0.06
+        }
+      ],
+      "last_error": "HTTP 429"
+    },
     "gemini/deep-research-preview-04-2026": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.071
+        },
+        {
+          "ok": false,
+          "seconds": 0.074
         }
       ],
       "last_error": "HTTP 429"
     },
     "gemini/gemini-embedding-001": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.052
+        },
+        {
+          "ok": false,
+          "seconds": 0.043
         }
       ],
       "last_error": "HTTP 404"
     },
     "gemini/gemini-embedding-2-preview": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.078
+        },
+        {
+          "ok": false,
+          "seconds": 0.048
         }
       ],
       "last_error": "HTTP 404"
     },
     "gemini/gemini-embedding-2": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.069
+        },
+        {
+          "ok": false,
+          "seconds": 0.028
         }
       ],
       "last_error": "HTTP 404"
     },
     "gemini/aqa": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.068
+        },
+        {
+          "ok": false,
+          "seconds": 0.044
         }
       ],
       "last_error": "HTTP 404"
     },
     "gemini/gemini-3.5-transcribe-live": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.075
+        },
+        {
+          "ok": false,
+          "seconds": 0.041
         }
       ],
       "last_error": "HTTP 400"
     },
     "gemini/gemini-2.5-flash-native-audio-latest": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.06
+        },
+        {
+          "ok": false,
+          "seconds": 0.041
         }
       ],
       "last_error": "HTTP 400"
     },
     "gemini/gemini-2.5-flash-native-audio-preview-09-2025": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.067
+        },
+        {
+          "ok": false,
+          "seconds": 0.03
         }
       ],
       "last_error": "HTTP 400"
     },
     "gemini/gemini-2.5-flash-native-audio-preview-12-2025": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.065
+        },
+        {
+          "ok": false,
+          "seconds": 0.064
         }
       ],
       "last_error": "HTTP 400"
     },
     "gemini/gemini-3.1-flash-live-preview": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.118
+        },
+        {
+          "ok": false,
+          "seconds": 0.026
         }
       ],
       "last_error": "HTTP 400"
     },
     "gemini/gemini-3.8-live": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.057
+        },
+        {
+          "ok": false,
+          "seconds": 0.048
         }
       ],
       "last_error": "HTTP 400"
     },
     "gemini/gemini-3.8-live-extended-thinking": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.05
-        }
-      ],
-      "last_error": "HTTP 400"
-    },
-    "gemini/gemini-4-live": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.067
-        }
-      ],
-      "last_error": "HTTP 400"
-    },
-    "gemini/genie-4": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.052
-        }
-      ],
-      "last_error": "HTTP 400"
-    },
-    "gemini/gemini-robotics-er-2-streaming-preview": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
+        },
         {
           "ok": false,
           "seconds": 0.058
@@ -785,208 +1044,329 @@
       ],
       "last_error": "HTTP 400"
     },
+    "gemini/gemini-4-live": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.067
+        },
+        {
+          "ok": false,
+          "seconds": 0.07
+        }
+      ],
+      "last_error": "HTTP 400"
+    },
+    "gemini/genie-4": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.052
+        },
+        {
+          "ok": false,
+          "seconds": 0.03
+        }
+      ],
+      "last_error": "HTTP 400"
+    },
+    "gemini/gemini-robotics-er-2-streaming-preview": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.058
+        },
+        {
+          "ok": false,
+          "seconds": 0.039
+        }
+      ],
+      "last_error": "HTTP 400"
+    },
     "gemini/gemini-3.5-live-translate-preview": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.049
+        },
+        {
+          "ok": false,
+          "seconds": 0.055
         }
       ],
       "last_error": "HTTP 400"
     },
     "gemini/gemini-4-live-translate": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.052
+        },
+        {
+          "ok": false,
+          "seconds": 0.06
         }
       ],
       "last_error": "HTTP 400"
     },
     "gemini/lyria-realtime-exp": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.065
+        },
+        {
+          "ok": false,
+          "seconds": 0.044
         }
       ],
       "last_error": "HTTP 400"
     },
     "gemini/gemini-decision-1": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.055
+        },
+        {
+          "ok": false,
+          "seconds": 0.034
         }
       ],
       "last_error": "HTTP 404"
     },
     "groq/canopylabs/orpheus-v1-english": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.102
+        },
+        {
+          "ok": false,
+          "seconds": 0.043
         }
       ],
       "last_error": "HTTP 400"
     },
     "groq/meta-llama/llama-prompt-guard-2-86m": {
-      "successes": 1,
+      "successes": 2,
       "failures": 0,
       "recent": [
         {
           "ok": true,
           "seconds": 0.102
+        },
+        {
+          "ok": true,
+          "seconds": 0.142
         }
       ],
       "last_error": ""
     },
     "groq/openai/gpt-oss-20b": {
-      "successes": 1,
+      "successes": 2,
       "failures": 0,
       "recent": [
         {
           "ok": true,
           "seconds": 0.268
+        },
+        {
+          "ok": true,
+          "seconds": 0.251
         }
       ],
       "last_error": ""
     },
     "groq/openai/gpt-oss-120b": {
-      "successes": 0,
+      "successes": 1,
       "failures": 1,
       "recent": [
         {
           "ok": false,
           "seconds": 0.307
+        },
+        {
+          "ok": true,
+          "seconds": 0.2
         }
       ],
-      "last_error": "ValueError"
+      "last_error": ""
     },
     "groq/openai/gpt-oss-safeguard-20b": {
-      "successes": 1,
+      "successes": 2,
       "failures": 0,
       "recent": [
         {
           "ok": true,
           "seconds": 0.468
+        },
+        {
+          "ok": true,
+          "seconds": 0.365
         }
       ],
       "last_error": ""
     },
     "groq/qwen/qwen3.8-27b": {
-      "successes": 1,
+      "successes": 2,
       "failures": 0,
       "recent": [
         {
           "ok": true,
           "seconds": 0.093
+        },
+        {
+          "ok": true,
+          "seconds": 0.252
         }
       ],
       "last_error": ""
     },
     "groq/canopylabs/orpheus-arabic-saudi": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.055
+        },
+        {
+          "ok": false,
+          "seconds": 0.042
         }
       ],
       "last_error": "HTTP 400"
     },
     "groq/whisper-large-v3-turbo": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.055
+        },
+        {
+          "ok": false,
+          "seconds": 0.056
         }
       ],
       "last_error": "HTTP 400"
     },
     "groq/meta-llama/llama-prompt-guard-2-22m": {
-      "successes": 1,
+      "successes": 2,
       "failures": 0,
       "recent": [
         {
           "ok": true,
           "seconds": 0.09
+        },
+        {
+          "ok": true,
+          "seconds": 0.141
         }
       ],
       "last_error": ""
     },
     "groq/allam-2-7b": {
       "successes": 1,
-      "failures": 0,
+      "failures": 1,
       "recent": [
         {
           "ok": true,
           "seconds": 0.319
+        },
+        {
+          "ok": false,
+          "seconds": 0.046
         }
       ],
-      "last_error": ""
+      "last_error": "HTTP 503"
     },
     "groq/whisper-large-v3": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.052
+        },
+        {
+          "ok": false,
+          "seconds": 0.043
         }
       ],
       "last_error": "HTTP 400"
     },
     "nvidia/bigcode/starcoder2-15b": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.118
+        },
+        {
+          "ok": false,
+          "seconds": 0.114
         }
       ],
       "last_error": "HTTP 404"
     },
     "nvidia/fastino/gliner2-pii": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.239
+        },
+        {
+          "ok": false,
+          "seconds": 0.136
         }
       ],
       "last_error": "HTTP 422"
     },
     "nvidia/google/gemma-3-12b-it": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
         {
           "ok": false,
           "seconds": 0.074
+        },
+        {
+          "ok": false,
+          "seconds": 0.036
         }
       ],
       "last_error": "HTTP 404"
     },
     "nvidia/minimaxai/minimax-m3.1-flash": {
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "recent": [
+        {
+          "ok": false,
+          "seconds": 3.004
+        },
         {
           "ok": false,
           "seconds": 3.004
@@ -996,6 +1376,290 @@
     },
     "nvidia/mistralai/mistral-large-4-1t-a52b": {
       "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 3.002
+        },
+        {
+          "ok": false,
+          "seconds": 3.003
+        }
+      ],
+      "last_error": "timeout"
+    },
+    "nvidia/moonshotai/kimi-k3.1-pro": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 3.003
+        },
+        {
+          "ok": false,
+          "seconds": 3.004
+        }
+      ],
+      "last_error": "timeout"
+    },
+    "nvidia/nvidia/ai-synthetic-video-detector": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.777
+        },
+        {
+          "ok": false,
+          "seconds": 0.149
+        }
+      ],
+      "last_error": "HTTP 500"
+    },
+    "nvidia/nvidia/cosmos-reason2-8b": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.073
+        },
+        {
+          "ok": false,
+          "seconds": 0.041
+        }
+      ],
+      "last_error": "HTTP 404"
+    },
+    "nvidia/nvidia/embed-qa-4": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.038
+        },
+        {
+          "ok": false,
+          "seconds": 0.009
+        }
+      ],
+      "last_error": "HTTP 404"
+    },
+    "nvidia/nvidia/ising-calibration-1.5-31b": {
+      "successes": 1,
+      "failures": 1,
+      "recent": [
+        {
+          "ok": true,
+          "seconds": 1.382
+        },
+        {
+          "ok": false,
+          "seconds": 3.001
+        }
+      ],
+      "last_error": "timeout"
+    },
+    "nvidia/nvidia/llama-3.1-nemoguard-8b-topic-control": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.212
+        },
+        {
+          "ok": false,
+          "seconds": 0.163
+        }
+      ],
+      "last_error": "HTTP 500"
+    },
+    "nvidia/nvidia/llama-3.1-nemotron-safety-guard-8b-v3": {
+      "successes": 2,
+      "failures": 0,
+      "recent": [
+        {
+          "ok": true,
+          "seconds": 0.896
+        },
+        {
+          "ok": true,
+          "seconds": 0.669
+        }
+      ],
+      "last_error": ""
+    },
+    "nvidia/nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.039
+        },
+        {
+          "ok": false,
+          "seconds": 0.008
+        }
+      ],
+      "last_error": "HTTP 404"
+    },
+    "nvidia/nvidia/llama-3.2-nv-embedqa-1b-v1": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.038
+        },
+        {
+          "ok": false,
+          "seconds": 0.008
+        }
+      ],
+      "last_error": "HTTP 404"
+    },
+    "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": {
+      "successes": 2,
+      "failures": 0,
+      "recent": [
+        {
+          "ok": true,
+          "seconds": 0.584
+        },
+        {
+          "ok": true,
+          "seconds": 0.229
+        }
+      ],
+      "last_error": ""
+    },
+    "nvidia/nvidia/nemotron-3-ultra-550b-a55b": {
+      "successes": 1,
+      "failures": 1,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 3.001
+        },
+        {
+          "ok": true,
+          "seconds": 0.746
+        }
+      ],
+      "last_error": ""
+    },
+    "nvidia/nvidia/nemotron-3.5-bolt-e4b": {
+      "successes": 2,
+      "failures": 0,
+      "recent": [
+        {
+          "ok": true,
+          "seconds": 0.316
+        },
+        {
+          "ok": true,
+          "seconds": 0.143
+        }
+      ],
+      "last_error": ""
+    },
+    "nvidia/nvidia/nemotron-3.5-content-safety": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.064
+        },
+        {
+          "ok": false,
+          "seconds": 0.038
+        }
+      ],
+      "last_error": "HTTP 404"
+    },
+    "nvidia/nvidia/nemotron-3.5-embed-1b": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.038
+        },
+        {
+          "ok": false,
+          "seconds": 0.008
+        }
+      ],
+      "last_error": "HTTP 404"
+    },
+    "nvidia/nvidia/nemotron-3.5-embed-8b": {
+      "successes": 0,
+      "failures": 2,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.037
+        },
+        {
+          "ok": false,
+          "seconds": 0.007
+        }
+      ],
+      "last_error": "HTTP 404"
+    },
+    "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b": {
+      "successes": 0,
+      "failures": 1,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.251
+        }
+      ],
+      "last_error": "response content is not text"
+    },
+    "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b": {
+      "successes": 1,
+      "failures": 0,
+      "recent": [
+        {
+          "ok": true,
+          "seconds": 0.397
+        }
+      ],
+      "last_error": ""
+    },
+    "nvidia/nvidia/nv-embedqa-mistral-7b-v2": {
+      "successes": 0,
+      "failures": 1,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.008
+        }
+      ],
+      "last_error": "HTTP 404"
+    },
+    "nvidia/nvidia/nvclip": {
+      "successes": 0,
+      "failures": 1,
+      "recent": [
+        {
+          "ok": false,
+          "seconds": 0.008
+        }
+      ],
+      "last_error": "HTTP 404"
+    },
+    "nvidia/nvidia/riva-translate-4b-instruct-v2": {
+      "successes": 0,
       "failures": 1,
       "recent": [
         {
@@ -1005,117 +1669,40 @@
       ],
       "last_error": "timeout"
     },
-    "nvidia/moonshotai/kimi-k3.1-pro": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 3.003
-        }
-      ],
-      "last_error": "timeout"
-    },
-    "nvidia/nvidia/ai-synthetic-video-detector": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.777
-        }
-      ],
-      "last_error": "HTTP 500"
-    },
-    "nvidia/nvidia/cosmos-reason2-8b": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.073
-        }
-      ],
-      "last_error": "HTTP 404"
-    },
-    "nvidia/nvidia/embed-qa-4": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.038
-        }
-      ],
-      "last_error": "HTTP 404"
-    },
-    "nvidia/nvidia/ising-calibration-1.5-31b": {
+    "nvidia/poolside/laguna-xs-2.1": {
       "successes": 1,
       "failures": 0,
       "recent": [
         {
           "ok": true,
-          "seconds": 1.382
+          "seconds": 0.068
         }
       ],
       "last_error": ""
     },
-    "nvidia/nvidia/llama-3.1-nemoguard-8b-topic-control": {
+    "nvidia/snowflake/arctic-embed-l": {
       "successes": 0,
       "failures": 1,
       "recent": [
         {
           "ok": false,
-          "seconds": 0.212
-        }
-      ],
-      "last_error": "HTTP 500"
-    },
-    "nvidia/nvidia/llama-3.1-nemotron-safety-guard-8b-v3": {
-      "successes": 1,
-      "failures": 0,
-      "recent": [
-        {
-          "ok": true,
-          "seconds": 0.896
-        }
-      ],
-      "last_error": ""
-    },
-    "nvidia/nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.039
+          "seconds": 0.008
         }
       ],
       "last_error": "HTTP 404"
     },
-    "nvidia/nvidia/llama-3.2-nv-embedqa-1b-v1": {
+    "nvidia/stepfun-ai/step-5-preview": {
       "successes": 0,
       "failures": 1,
       "recent": [
         {
           "ok": false,
-          "seconds": 0.038
+          "seconds": 0.873
         }
       ],
-      "last_error": "HTTP 404"
+      "last_error": "response content is not text"
     },
-    "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": {
-      "successes": 1,
-      "failures": 0,
-      "recent": [
-        {
-          "ok": true,
-          "seconds": 0.584
-        }
-      ],
-      "last_error": ""
-    },
-    "nvidia/nvidia/nemotron-3-ultra-550b-a55b": {
+    "nvidia/thinkingmachines/inkling-2-small": {
       "successes": 0,
       "failures": 1,
       "recent": [
@@ -1126,49 +1713,16 @@
       ],
       "last_error": "timeout"
     },
-    "nvidia/nvidia/nemotron-3.5-bolt-e4b": {
-      "successes": 1,
-      "failures": 0,
-      "recent": [
-        {
-          "ok": true,
-          "seconds": 0.316
-        }
-      ],
-      "last_error": ""
-    },
-    "nvidia/nvidia/nemotron-3.5-content-safety": {
+    "nvidia/z-ai/glm-5.3-flash": {
       "successes": 0,
       "failures": 1,
       "recent": [
         {
           "ok": false,
-          "seconds": 0.064
+          "seconds": 3.004
         }
       ],
-      "last_error": "HTTP 404"
-    },
-    "nvidia/nvidia/nemotron-3.5-embed-1b": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.038
-        }
-      ],
-      "last_error": "HTTP 404"
-    },
-    "nvidia/nvidia/nemotron-3.5-embed-8b": {
-      "successes": 0,
-      "failures": 1,
-      "recent": [
-        {
-          "ok": false,
-          "seconds": 0.037
-        }
-      ],
-      "last_error": "HTTP 404"
+      "last_error": "timeout"
     }
   }
 }

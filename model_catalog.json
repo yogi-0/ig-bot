@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T20:34:50.211782+00:00",
+  "generated_at": "2026-12-04T20:44:00.912918+00:00",
   "providers": {
     "gemini": [
       {
@@ -10,7 +10,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.251,
+          "seconds": 0.1,
           "error": "HTTP 400"
         }
       },
@@ -23,7 +23,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.097,
+          "seconds": 0.065,
           "error": "HTTP 429"
         }
       },
@@ -35,7 +35,7 @@
         ],
         "probe": {
           "ok": true,
-          "seconds": 1.096,
+          "seconds": 0.951,
           "error": ""
         }
       },
@@ -74,9 +74,9 @@
           "batchGenerateContent"
         ],
         "probe": {
-          "ok": false,
-          "seconds": 3.004,
-          "error": "timeout"
+          "ok": true,
+          "seconds": 0.899,
+          "error": ""
         }
       },
       {
@@ -89,7 +89,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.091,
+          "seconds": 0.057,
           "error": "HTTP 429"
         }
       },
@@ -103,7 +103,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.104,
+          "seconds": 0.079,
           "error": "HTTP 404"
         }
       },
@@ -117,7 +117,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.098,
+          "seconds": 0.074,
           "error": "HTTP 404"
         }
       },
@@ -131,7 +131,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.097,
+          "seconds": 0.059,
           "error": "HTTP 404"
         }
       },
@@ -144,7 +144,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.099,
+          "seconds": 0.058,
           "error": "HTTP 429"
         }
       },
@@ -158,7 +158,7 @@
         ],
         "probe": {
           "ok": true,
-          "seconds": 1.075,
+          "seconds": 1.519,
           "error": ""
         }
       },
@@ -172,7 +172,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.085,
+          "seconds": 0.062,
           "error": "HTTP 429"
         }
       },
@@ -186,7 +186,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.086,
+          "seconds": 0.069,
           "error": "HTTP 429"
         }
       },
@@ -200,7 +200,7 @@
         ],
         "probe": {
           "ok": true,
-          "seconds": 2.867,
+          "seconds": 2.643,
           "error": ""
         }
       },
@@ -214,7 +214,7 @@
         ],
         "probe": {
           "ok": true,
-          "seconds": 0.676,
+          "seconds": 0.483,
           "error": ""
         }
       },
@@ -227,7 +227,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.072,
+          "seconds": 0.062,
           "error": "HTTP 429"
         }
       },
@@ -240,7 +240,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.074,
+          "seconds": 0.046,
           "error": "HTTP 429"
         }
       },
@@ -253,7 +253,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.064,
+          "seconds": 0.05,
           "error": "HTTP 429"
         }
       },
@@ -266,7 +266,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.082,
+          "seconds": 0.042,
           "error": "HTTP 429"
         }
       },
@@ -279,7 +279,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.071,
+          "seconds": 0.06,
           "error": "HTTP 429"
         }
       },
@@ -292,7 +292,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.083,
+          "seconds": 0.066,
           "error": "HTTP 429"
         }
       },
@@ -305,7 +305,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.055,
+          "seconds": 0.071,
           "error": "HTTP 429"
         }
       },
@@ -333,7 +333,7 @@
         ],
         "probe": {
           "ok": true,
-          "seconds": 0.892,
+          "seconds": 0.535,
           "error": ""
         }
       },
@@ -345,7 +345,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.083,
+          "seconds": 0.063,
           "error": "HTTP 429"
         }
       },
@@ -357,7 +357,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.083,
+          "seconds": 0.056,
           "error": "HTTP 429"
         }
       },
@@ -369,7 +369,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.064,
+          "seconds": 0.061,
           "error": "HTTP 429"
         }
       },
@@ -381,7 +381,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.255,
+          "seconds": 0.1,
           "error": "ValueError"
         }
       },
@@ -395,7 +395,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 3.001,
+          "seconds": 3.003,
           "error": "timeout"
         }
       },
@@ -409,7 +409,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 3.004,
+          "seconds": 3.001,
           "error": "timeout"
         }
       },
@@ -436,7 +436,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.136,
+          "seconds": 0.076,
           "error": "HTTP 404"
         }
       },
@@ -449,7 +449,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.07,
+          "seconds": 0.056,
           "error": "HTTP 429"
         }
       },
@@ -475,7 +475,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.07,
+          "seconds": 0.064,
           "error": "HTTP 429"
         }
       },
@@ -487,7 +487,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.074,
+          "seconds": 0.058,
           "error": "HTTP 429"
         }
       },
@@ -499,7 +499,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.072,
+          "seconds": 0.081,
           "error": "HTTP 429"
         }
       },
@@ -511,7 +511,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.076,
+          "seconds": 0.053,
           "error": "HTTP 429"
         }
       },
@@ -524,7 +524,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.291,
+          "seconds": 0.116,
           "error": "HTTP 400"
         }
       },
@@ -537,8 +537,8 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 3.002,
-          "error": "timeout"
+          "seconds": 1.888,
+          "error": "KeyError"
         }
       },
       {
@@ -550,7 +550,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 2.02,
+          "seconds": 1.447,
           "error": "KeyError"
         }
       },
@@ -564,7 +564,7 @@
         ],
         "probe": {
           "ok": true,
-          "seconds": 0.768,
+          "seconds": 0.563,
           "error": ""
         }
       },
@@ -576,7 +576,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.072,
+          "seconds": 0.049,
           "error": "HTTP 429"
         }
       },
@@ -588,7 +588,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.258,
+          "seconds": 0.062,
           "error": "HTTP 400"
         }
       },
@@ -600,7 +600,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.365,
+          "seconds": 0.055,
           "error": "HTTP 400"
         }
       },
@@ -612,7 +612,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.275,
+          "seconds": 0.081,
           "error": "HTTP 400"
         }
       },
@@ -624,7 +624,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.056,
+          "seconds": 0.06,
           "error": "HTTP 429"
         }
       },
@@ -636,7 +636,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.071,
+          "seconds": 0.074,
           "error": "HTTP 429"
         }
       },
@@ -650,7 +650,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.052,
+          "seconds": 0.043,
           "error": "HTTP 404"
         }
       },
@@ -664,7 +664,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.078,
+          "seconds": 0.048,
           "error": "HTTP 404"
         }
       },
@@ -678,7 +678,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.069,
+          "seconds": 0.028,
           "error": "HTTP 404"
         }
       },
@@ -689,7 +689,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.068,
+          "seconds": 0.044,
           "error": "HTTP 404"
         }
       },
@@ -700,7 +700,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.075,
+          "seconds": 0.041,
           "error": "HTTP 400"
         }
       },
@@ -712,7 +712,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.06,
+          "seconds": 0.041,
           "error": "HTTP 400"
         }
       },
@@ -724,7 +724,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.067,
+          "seconds": 0.03,
           "error": "HTTP 400"
         }
       },
@@ -736,7 +736,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.065,
+          "seconds": 0.064,
           "error": "HTTP 400"
         }
       },
@@ -747,7 +747,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.118,
+          "seconds": 0.026,
           "error": "HTTP 400"
         }
       },
@@ -758,7 +758,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.057,
+          "seconds": 0.048,
           "error": "HTTP 400"
         }
       },
@@ -769,7 +769,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.05,
+          "seconds": 0.058,
           "error": "HTTP 400"
         }
       },
@@ -780,7 +780,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.067,
+          "seconds": 0.07,
           "error": "HTTP 400"
         }
       },
@@ -789,7 +789,7 @@
         "supported_generation_methods": [],
         "probe": {
           "ok": false,
-          "seconds": 0.052,
+          "seconds": 0.03,
           "error": "HTTP 400"
         }
       },
@@ -800,7 +800,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.058,
+          "seconds": 0.039,
           "error": "HTTP 400"
         }
       },
@@ -811,7 +811,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.049,
+          "seconds": 0.055,
           "error": "HTTP 400"
         }
       },
@@ -822,7 +822,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.052,
+          "seconds": 0.06,
           "error": "HTTP 400"
         }
       },
@@ -833,7 +833,7 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.065,
+          "seconds": 0.044,
           "error": "HTTP 400"
         }
       },
@@ -844,18 +844,63 @@
         ],
         "probe": {
           "ok": false,
-          "seconds": 0.055,
+          "seconds": 0.034,
           "error": "HTTP 404"
         }
       }
     ],
     "groq": [
       {
+        "id": "whisper-large-v3-turbo",
+        "active": true,
+        "probe": {
+          "ok": false,
+          "seconds": 0.056,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "allam-2-7b",
+        "active": false,
+        "probe": {
+          "ok": false,
+          "seconds": 0.046,
+          "error": "HTTP 503"
+        }
+      },
+      {
+        "id": "whisper-large-v3",
+        "active": true,
+        "probe": {
+          "ok": false,
+          "seconds": 0.043,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "openai/gpt-oss-safeguard-20b",
+        "active": true,
+        "probe": {
+          "ok": true,
+          "seconds": 0.365,
+          "error": ""
+        }
+      },
+      {
+        "id": "openai/gpt-oss-120b",
+        "active": true,
+        "probe": {
+          "ok": true,
+          "seconds": 0.2,
+          "error": ""
+        }
+      },
+      {
         "id": "canopylabs/orpheus-v1-english",
         "active": true,
         "probe": {
           "ok": false,
-          "seconds": 0.102,
+          "seconds": 0.043,
           "error": "HTTP 400"
         }
       },
@@ -864,34 +909,7 @@
         "active": true,
         "probe": {
           "ok": true,
-          "seconds": 0.102,
-          "error": ""
-        }
-      },
-      {
-        "id": "openai/gpt-oss-20b",
-        "active": true,
-        "probe": {
-          "ok": true,
-          "seconds": 0.268,
-          "error": ""
-        }
-      },
-      {
-        "id": "openai/gpt-oss-120b",
-        "active": true,
-        "probe": {
-          "ok": false,
-          "seconds": 0.307,
-          "error": "ValueError"
-        }
-      },
-      {
-        "id": "openai/gpt-oss-safeguard-20b",
-        "active": true,
-        "probe": {
-          "ok": true,
-          "seconds": 0.468,
+          "seconds": 0.142,
           "error": ""
         }
       },
@@ -900,7 +918,25 @@
         "active": true,
         "probe": {
           "ok": true,
-          "seconds": 0.093,
+          "seconds": 0.252,
+          "error": ""
+        }
+      },
+      {
+        "id": "meta-llama/llama-prompt-guard-2-22m",
+        "active": true,
+        "probe": {
+          "ok": true,
+          "seconds": 0.141,
+          "error": ""
+        }
+      },
+      {
+        "id": "openai/gpt-oss-20b",
+        "active": true,
+        "probe": {
+          "ok": true,
+          "seconds": 0.251,
           "error": ""
         }
       },
@@ -909,43 +945,7 @@
         "active": true,
         "probe": {
           "ok": false,
-          "seconds": 0.055,
-          "error": "HTTP 400"
-        }
-      },
-      {
-        "id": "whisper-large-v3-turbo",
-        "active": true,
-        "probe": {
-          "ok": false,
-          "seconds": 0.055,
-          "error": "HTTP 400"
-        }
-      },
-      {
-        "id": "meta-llama/llama-prompt-guard-2-22m",
-        "active": true,
-        "probe": {
-          "ok": true,
-          "seconds": 0.09,
-          "error": ""
-        }
-      },
-      {
-        "id": "allam-2-7b",
-        "active": true,
-        "probe": {
-          "ok": true,
-          "seconds": 0.319,
-          "error": ""
-        }
-      },
-      {
-        "id": "whisper-large-v3",
-        "active": true,
-        "probe": {
-          "ok": false,
-          "seconds": 0.052,
+          "seconds": 0.042,
           "error": "HTTP 400"
         }
       }
@@ -955,7 +955,7 @@
         "id": "bigcode/starcoder2-15b",
         "probe": {
           "ok": false,
-          "seconds": 0.118,
+          "seconds": 0.114,
           "error": "HTTP 404"
         }
       },
@@ -963,7 +963,7 @@
         "id": "fastino/gliner2-pii",
         "probe": {
           "ok": false,
-          "seconds": 0.239,
+          "seconds": 0.136,
           "error": "HTTP 422"
         }
       },
@@ -971,7 +971,7 @@
         "id": "google/gemma-3-12b-it",
         "probe": {
           "ok": false,
-          "seconds": 0.074,
+          "seconds": 0.036,
           "error": "HTTP 404"
         }
       },
@@ -979,7 +979,7 @@
         "id": "google/gemma-3-4b-it",
         "probe": {
           "ok": false,
-          "seconds": 0.065,
+          "seconds": 0.05,
           "error": "HTTP 404"
         }
       },
@@ -995,7 +995,7 @@
         "id": "mistralai/mistral-large-4-1t-a52b",
         "probe": {
           "ok": false,
-          "seconds": 3.002,
+          "seconds": 3.003,
           "error": "timeout"
         }
       },
@@ -1003,7 +1003,7 @@
         "id": "moonshotai/kimi-k3.1-pro",
         "probe": {
           "ok": false,
-          "seconds": 3.003,
+          "seconds": 3.004,
           "error": "timeout"
         }
       },
@@ -1011,7 +1011,7 @@
         "id": "nvidia/ai-synthetic-video-detector",
         "probe": {
           "ok": false,
-          "seconds": 0.777,
+          "seconds": 0.149,
           "error": "HTTP 500"
         }
       },
@@ -1019,7 +1019,7 @@
         "id": "nvidia/cosmos-reason2-8b",
         "probe": {
           "ok": false,
-          "seconds": 0.073,
+          "seconds": 0.041,
           "error": "HTTP 404"
         }
       },
@@ -1027,60 +1027,12 @@
         "id": "nvidia/embed-qa-4",
         "probe": {
           "ok": false,
-          "seconds": 0.038,
+          "seconds": 0.009,
           "error": "HTTP 404"
         }
       },
       {
         "id": "nvidia/ising-calibration-1.5-31b",
-        "probe": {
-          "ok": true,
-          "seconds": 1.382,
-          "error": ""
-        }
-      },
-      {
-        "id": "nvidia/llama-3.1-nemoguard-8b-topic-control",
-        "probe": {
-          "ok": false,
-          "seconds": 0.212,
-          "error": "HTTP 500"
-        }
-      },
-      {
-        "id": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
-        "probe": {
-          "ok": true,
-          "seconds": 0.896,
-          "error": ""
-        }
-      },
-      {
-        "id": "nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1",
-        "probe": {
-          "ok": false,
-          "seconds": 0.039,
-          "error": "HTTP 404"
-        }
-      },
-      {
-        "id": "nvidia/llama-3.2-nv-embedqa-1b-v1",
-        "probe": {
-          "ok": false,
-          "seconds": 0.038,
-          "error": "HTTP 404"
-        }
-      },
-      {
-        "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
-        "probe": {
-          "ok": true,
-          "seconds": 0.584,
-          "error": ""
-        }
-      },
-      {
-        "id": "nvidia/nemotron-3-ultra-550b-a55b",
         "probe": {
           "ok": false,
           "seconds": 3.001,
@@ -1088,10 +1040,58 @@
         }
       },
       {
+        "id": "nvidia/llama-3.1-nemoguard-8b-topic-control",
+        "probe": {
+          "ok": false,
+          "seconds": 0.163,
+          "error": "HTTP 500"
+        }
+      },
+      {
+        "id": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
+        "probe": {
+          "ok": true,
+          "seconds": 0.669,
+          "error": ""
+        }
+      },
+      {
+        "id": "nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1",
+        "probe": {
+          "ok": false,
+          "seconds": 0.008,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "nvidia/llama-3.2-nv-embedqa-1b-v1",
+        "probe": {
+          "ok": false,
+          "seconds": 0.008,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        "probe": {
+          "ok": true,
+          "seconds": 0.229,
+          "error": ""
+        }
+      },
+      {
+        "id": "nvidia/nemotron-3-ultra-550b-a55b",
+        "probe": {
+          "ok": true,
+          "seconds": 0.746,
+          "error": ""
+        }
+      },
+      {
         "id": "nvidia/nemotron-3.5-bolt-e4b",
         "probe": {
           "ok": true,
-          "seconds": 0.316,
+          "seconds": 0.143,
           "error": ""
         }
       },
@@ -1099,7 +1099,7 @@
         "id": "nvidia/nemotron-3.5-content-safety",
         "probe": {
           "ok": false,
-          "seconds": 0.064,
+          "seconds": 0.038,
           "error": "HTTP 404"
         }
       },
@@ -1107,7 +1107,7 @@
         "id": "nvidia/nemotron-3.5-embed-1b",
         "probe": {
           "ok": false,
-          "seconds": 0.038,
+          "seconds": 0.008,
           "error": "HTTP 404"
         }
       },
@@ -1115,42 +1115,98 @@
         "id": "nvidia/nemotron-3.5-embed-8b",
         "probe": {
           "ok": false,
-          "seconds": 0.037,
+          "seconds": 0.007,
           "error": "HTTP 404"
         }
       },
       {
-        "id": "nvidia/nemotron-3.5-lightning-30b-a3b"
+        "id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "probe": {
+          "ok": false,
+          "seconds": 0.251,
+          "error": "response content is not text"
+        }
       },
       {
-        "id": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+        "id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "probe": {
+          "ok": true,
+          "seconds": 0.397,
+          "error": ""
+        }
       },
       {
-        "id": "nvidia/nv-embedqa-mistral-7b-v2"
+        "id": "nvidia/nv-embedqa-mistral-7b-v2",
+        "probe": {
+          "ok": false,
+          "seconds": 0.008,
+          "error": "HTTP 404"
+        }
       },
       {
-        "id": "nvidia/nvclip"
+        "id": "nvidia/nvclip",
+        "probe": {
+          "ok": false,
+          "seconds": 0.008,
+          "error": "HTTP 404"
+        }
       },
       {
-        "id": "nvidia/riva-translate-4b-instruct-v2"
+        "id": "nvidia/riva-translate-4b-instruct-v2",
+        "probe": {
+          "ok": false,
+          "seconds": 3.002,
+          "error": "timeout"
+        }
       },
       {
-        "id": "poolside/laguna-xs-2.1"
+        "id": "poolside/laguna-xs-2.1",
+        "probe": {
+          "ok": true,
+          "seconds": 0.068,
+          "error": ""
+        }
       },
       {
-        "id": "snowflake/arctic-embed-l"
+        "id": "snowflake/arctic-embed-l",
+        "probe": {
+          "ok": false,
+          "seconds": 0.008,
+          "error": "HTTP 404"
+        }
       },
       {
-        "id": "stepfun-ai/step-5-preview"
+        "id": "stepfun-ai/step-5-preview",
+        "probe": {
+          "ok": false,
+          "seconds": 0.873,
+          "error": "response content is not text"
+        }
       },
       {
-        "id": "thinkingmachines/inkling-2-small"
+        "id": "thinkingmachines/inkling-2-small",
+        "probe": {
+          "ok": false,
+          "seconds": 3.001,
+          "error": "timeout"
+        }
       },
       {
-        "id": "z-ai/glm-5.3-flash"
+        "id": "z-ai/glm-5.3-flash",
+        "probe": {
+          "ok": false,
+          "seconds": 3.004,
+          "error": "timeout"
+        }
       }
     ]
   },
   "skipped": [],
-  "errors": {}
+  "errors": {},
+  "probe_date": "2026-12-04",
+  "checked_providers": [
+    "gemini",
+    "groq",
+    "nvidia"
+  ]
 }
