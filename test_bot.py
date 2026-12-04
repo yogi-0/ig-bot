@@ -1,4 +1,5 @@
 import argparse
+import asyncio
 import contextlib
 import io
 import json
@@ -8,7 +9,7 @@ import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 import requests
 
@@ -200,6 +201,49 @@ class BotTests(unittest.TestCase):
                         bot.ask_ai("text", "caption")
         saved = json.loads(bot.MODEL_CATALOG_FILE.read_text(encoding="utf-8"))
         self.assertEqual(saved["providers"]["groq"][0]["probe"]["error"], "HTTP 404")
+
+    def test_catalog_probe_continues_after_null_model_content(self):
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                length = int(self.headers["Content-Length"])
+                request = json.loads(self.rfile.read(length))
+                content = None if request["model"] == "null-content" else "OK"
+                body = json.dumps({"choices": [{"message": {"content": content}}]}).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, format, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        endpoint = f"http://127.0.0.1:{server.server_port}/"
+        env = {"FREE_TIER_CONFIRMED": "1", "AUTO_MODEL_DISCOVERY": "1", "GROQAPIKEY": "key"}
+        items = [{"id": "null-content"}, {"id": "working"}]
+        with patch.dict("os.environ", env, clear=True), patch.object(bot, "GROQ_ENDPOINT", endpoint):
+            with patch.object(bot, "provider_catalog", return_value=items):
+                self.assertEqual(bot.ask_ai("test", "caption"), "OK")
+        saved = json.loads(bot.MODEL_CATALOG_FILE.read_text(encoding="utf-8"))
+        self.assertEqual(saved["providers"]["groq"][0]["probe"]["error"], "response content is not text")
+        self.assertTrue(saved["providers"]["groq"][1]["probe"]["ok"])
+        self.assertIn("probe_date", saved)
+
+    def test_gemini_null_text_is_a_model_failure(self):
+        response = Mock(status=200, json=AsyncMock(return_value={
+            "candidates": [{"content": {"parts": [{"text": None}]}}]
+        }))
+        context = MagicMock()
+        context.__aenter__ = AsyncMock(return_value=response)
+        context.__aexit__ = AsyncMock(return_value=False)
+        session = Mock()
+        session.post.return_value = context
+        with self.assertRaisesRegex(bot.ModelRequestError, "response content is not text"):
+            asyncio.run(bot.call_model(session, "gemini", "model", "key", "prompt"))
 
     def test_preview_does_not_publish(self):
         with patch("sys.argv", ["bot.py", "--mode", "preview", "--topic", "test"]):

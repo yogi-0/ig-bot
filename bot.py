@@ -27,7 +27,7 @@ GROQ_CATALOG = "https://api.groq.com/openai/v1/models"
 NVIDIA_CATALOG = "https://integrate.api.nvidia.com/v1/models"
 GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
 NVIDIA_ENDPOINT = "https://integrate.api.nvidia.com/v1/chat/completions"
-NICHE = "psychology, kafka vs dostoevsky vs nietzsche, spiritualism, meditation, osho and jiddu krishnamurthy, technology, instagram engagement increase hacks, AI productivity, and futuristic gadgets"
+NICHE = "psychology, franz v/s kafka, spiritualism, meditation, osho and jiddu krishnamurthy, technology, instagram engagement increase hacks, AI productivity, and futuristic gadgets"
 FEED_URL = "https://news.google.com/rss/search"
 TIMEOUT = (10, 90)
 PING_TIMEOUT = 3.0
@@ -170,9 +170,12 @@ async def call_model(session, provider, model, key, prompt, probe=False):
                 raise ModelRequestError(f"HTTP {response.status}")
             data = await response.json()
             if provider == "gemini":
-                text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                text = data["candidates"][0]["content"]["parts"][0]["text"]
             else:
-                text = data["choices"][0]["message"]["content"].strip()
+                text = data["choices"][0]["message"]["content"]
+            if not isinstance(text, str):
+                raise ModelRequestError("response content is not text")
+            text = text.strip()
             if not text:
                 raise ValueError("empty response")
             return text
