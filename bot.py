@@ -10,6 +10,7 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import aiohttp
 import edge_tts
@@ -32,6 +33,7 @@ TIMEOUT = (10, 90)
 PING_TIMEOUT = 3.0
 GENERATION_TIMEOUT = 90.0
 MODEL_HISTORY_LIMIT = 20
+_forced_refresh_done = False
 
 
 def load_state():
@@ -57,21 +59,40 @@ def models(name, default):
     return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
 
 
-def configured_models(task):
+def provider_keys():
+    return {
+        "gemini": os.getenv("GEMINIAPIKEY", "").strip(),
+        "groq": os.getenv("GROQAPIKEY", "").strip(),
+        "nvidia": os.getenv("NVIDIAKEY", "").strip(),
+    }
+
+
+def configured_models(task, catalog=None):
+    keys = provider_keys()
     providers = []
-    gemini_key = os.getenv("GEMINIAPIKEY", "").strip()
-    if gemini_key:
-        for model in models("GEMINI_MODELS", "gemini-4-hydrogen"):
-            providers.append(("gemini", model, gemini_key))
-    groq_key = os.getenv("GROQAPIKEY", "").strip()
-    if groq_key:
-        for model in models("GROQ_MODELS", "llama-3.3-70b-versatile,llama-3.1-8b-instant"):
-            providers.append(("groq", model, groq_key))
-    nvidia_key = os.getenv("NVIDIAKEY", "").strip()
-    if nvidia_key:
-        for model in models("NVIDIA_MODELS", "google/gemma-3-4b-it"):
-            providers.append(("nvidia", model, nvidia_key))
+    if catalog is not None:
+        for provider, entries in catalog["providers"].items():
+            if keys.get(provider):
+                providers.extend(
+                    (provider, item["id"], keys[provider])
+                    for item in entries if item.get("probe", {}).get("ok") is True
+                )
+    else:
+        gemini_key = keys["gemini"]
+        groq_key = keys["groq"]
+        nvidia_key = keys["nvidia"]
+        if gemini_key:
+            for model in models("GEMINI_MODELS", "gemini-4-hydrogen"):
+                providers.append(("gemini", model, gemini_key))
+        if groq_key:
+            for model in models("GROQ_MODELS", "llama-3.3-70b-versatile,llama-3.1-8b-instant"):
+                providers.append(("groq", model, groq_key))
+        if nvidia_key:
+            for model in models("NVIDIA_MODELS", "google/gemma-3-4b-it"):
+                providers.append(("nvidia", model, nvidia_key))
     if not providers:
+        if catalog is not None:
+            raise RuntimeError("No catalog models passed the saved health checks; refresh the model cache")
         raise RuntimeError("Set at least one of GEMINIAPIKEY, GROQAPIKEY or NVIDIAKEY")
     providers = list(dict.fromkeys(providers))
     variable = f"AI_MODELS_{task.upper()}"
@@ -81,7 +102,7 @@ def configured_models(task):
             raise RuntimeError(f"{variable} must contain at least one model name")
         providers = [item for item in providers if f"{item[0]}/{item[1]}" in allowed]
         if not providers:
-            raise RuntimeError(f"No configured model matches {variable}")
+            raise RuntimeError(f"No eligible model matches {variable}")
     return providers
 
 
@@ -168,29 +189,31 @@ def record_attempt(group, name, success, elapsed, error, generation_seconds=None
     entry["last_error"] = error
 
 
-async def ask_models(prompt, task, providers, stats):
+async def ask_models(prompt, task, providers, stats, probe_before_generation=True):
     errors = []
     task_stats = stats["tasks"].setdefault(task, {"calls": 0, "models": {}})
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=None)) as session:
         for provider, model, key in ordered_models(providers, task_stats):
             name = f"{provider}/{model}"
-            start = time.monotonic()
-            try:
-                await call_model(session, provider, model, key, "Reply with OK.", probe=True)
-            except (TimeoutError, aiohttp.ClientError, ModelRequestError, KeyError, IndexError, TypeError, ValueError) as exc:
-                elapsed = time.monotonic() - start
-                reason = "timeout" if isinstance(exc, TimeoutError) else (
-                    str(exc) if isinstance(exc, ModelRequestError) else type(exc).__name__
-                )
-                record_attempt(stats["health"], name, False, elapsed, reason)
-                record_attempt(task_stats["models"], name, False, elapsed, "probe: " + reason)
+            ping_elapsed = 0.0
+            if probe_before_generation:
+                start = time.monotonic()
+                try:
+                    await call_model(session, provider, model, key, "Reply with OK.", probe=True)
+                except (TimeoutError, aiohttp.ClientError, ModelRequestError, KeyError, IndexError, TypeError, ValueError) as exc:
+                    elapsed = time.monotonic() - start
+                    reason = "timeout" if isinstance(exc, TimeoutError) else (
+                        str(exc) if isinstance(exc, ModelRequestError) else type(exc).__name__
+                    )
+                    record_attempt(stats["health"], name, False, elapsed, reason)
+                    record_attempt(task_stats["models"], name, False, elapsed, "probe: " + reason)
+                    save_model_stats(stats)
+                    errors.append(f"{name} probe: {reason}")
+                    print(f"{name} health check failed in {elapsed:.2f}s: {reason}")
+                    continue
+                ping_elapsed = time.monotonic() - start
+                record_attempt(stats["health"], name, True, ping_elapsed, "")
                 save_model_stats(stats)
-                errors.append(f"{name} probe: {reason}")
-                print(f"{name} health check failed in {elapsed:.2f}s: {reason}")
-                continue
-            ping_elapsed = time.monotonic() - start
-            record_attempt(stats["health"], name, True, ping_elapsed, "")
-            save_model_stats(stats)
             generation_start = time.monotonic()
             try:
                 text = await call_model(session, provider, model, key, prompt)
@@ -209,7 +232,7 @@ async def ask_models(prompt, task, providers, stats):
             elapsed = time.monotonic() - generation_start
             record_attempt(task_stats["models"], name, True, ping_elapsed + elapsed, "", elapsed)
             save_model_stats(stats)
-            print(f"{name}: health check {ping_elapsed:.2f}s, {task} generation {elapsed:.2f}s")
+            print(f"{name}: {task} generation {elapsed:.2f}s")
             return text
     raise RuntimeError("All AI models failed: " + "; ".join(errors))
 
@@ -217,12 +240,16 @@ async def ask_models(prompt, task, providers, stats):
 def ask_ai(prompt, task):
     if os.getenv("FREE_TIER_CONFIRMED") != "1":
         raise RuntimeError("Set FREE_TIER_CONFIRMED=1 only after setting provider billing limits to prevent charges")
-    providers = configured_models(task)
     stats = load_model_stats()
+    auto_discovery = os.getenv("AUTO_MODEL_DISCOVERY") == "1"
+    if os.getenv("REFRESH_MODEL_CACHE") == "1" and not auto_discovery:
+        raise RuntimeError("Set AUTO_MODEL_DISCOVERY=1 to refresh model health checks")
+    catalog = checked_model_catalog(stats) if auto_discovery else None
+    providers = configured_models(task, catalog)
     task_stats = stats["tasks"].setdefault(task, {"calls": 0, "models": {}})
     task_stats["calls"] += 1
     save_model_stats(stats)
-    return asyncio.run(ask_models(prompt, task, providers, stats))
+    return asyncio.run(ask_models(prompt, task, providers, stats, probe_before_generation=not auto_discovery))
 
 
 def print_model_stats():
@@ -294,14 +321,7 @@ def provider_catalog(provider, key):
     return results
 
 
-def discover_catalogs():
-    if os.getenv("FREE_TIER_CONFIRMED") != "1":
-        raise RuntimeError("Set FREE_TIER_CONFIRMED=1 only after setting provider billing limits to prevent charges")
-    keys = {
-        "gemini": os.getenv("GEMINIAPIKEY", "").strip(),
-        "groq": os.getenv("GROQAPIKEY", "").strip(),
-        "nvidia": os.getenv("NVIDIAKEY", "").strip(),
-    }
+def fetch_catalogs(keys):
     if not any(keys.values()):
         raise RuntimeError("Set at least one of GEMINIAPIKEY, GROQAPIKEY or NVIDIAKEY")
     catalog = {
@@ -327,13 +347,100 @@ def discover_catalogs():
         print(f"{provider}: {len(found)} models")
         for item in found:
             print(f"  {provider}/{item['id']}")
+    return catalog
+
+
+def save_catalog(catalog):
     temp = MODEL_CATALOG_FILE.with_suffix(".json.tmp")
     with temp.open("w", encoding="utf-8") as file:
         json.dump(catalog, file, indent=2)
     os.replace(temp, MODEL_CATALOG_FILE)
+
+
+def discover_catalogs():
+    if os.getenv("FREE_TIER_CONFIRMED") != "1":
+        raise RuntimeError("Set FREE_TIER_CONFIRMED=1 only after setting provider billing limits to prevent charges")
+    keys = provider_keys()
+    previous = load_catalog()
+    catalog = fetch_catalogs(keys)
+    if catalog_has_checks(previous):
+        for provider, entries in catalog["providers"].items():
+            old = {item["id"]: item for item in previous["providers"].get(provider, [])}
+            for item in entries:
+                probe = old.get(item["id"], {}).get("probe")
+                if probe is not None:
+                    item["probe"] = probe
+        catalog["probe_date"] = previous["probe_date"]
+        catalog["checked_providers"] = previous["checked_providers"]
+    save_catalog(catalog)
     print(f"Catalog saved to {MODEL_CATALOG_FILE}")
     if catalog["errors"]:
         raise RuntimeError("One or more provider catalogs failed; see model_catalog.json")
+
+
+def load_catalog():
+    if not MODEL_CATALOG_FILE.exists():
+        return None
+    with MODEL_CATALOG_FILE.open(encoding="utf-8") as file:
+        catalog = json.load(file)
+    if not isinstance(catalog, dict) or not isinstance(catalog.get("providers"), dict):
+        raise ValueError("model_catalog.json has an invalid format")
+    return catalog
+
+
+def catalog_has_checks(catalog):
+    return (
+        catalog is not None
+        and isinstance(catalog.get("probe_date"), str)
+        and isinstance(catalog.get("checked_providers"), list)
+    )
+
+
+async def probe_catalog(catalog, keys, stats):
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=None)) as session:
+        for provider, entries in catalog["providers"].items():
+            for item in entries:
+                name = f"{provider}/{item['id']}"
+                start = time.monotonic()
+                try:
+                    await call_model(session, provider, item["id"], keys[provider], "Reply with OK.", probe=True)
+                    reason = ""
+                except (TimeoutError, aiohttp.ClientError, ModelRequestError, KeyError, IndexError, TypeError, ValueError) as exc:
+                    reason = "timeout" if isinstance(exc, TimeoutError) else (
+                        str(exc) if isinstance(exc, ModelRequestError) else type(exc).__name__
+                    )
+                elapsed = time.monotonic() - start
+                item["probe"] = {"ok": not reason, "seconds": round(elapsed, 3), "error": reason}
+                record_attempt(stats["health"], name, not reason, elapsed, reason)
+                save_model_stats(stats)
+                save_catalog(catalog)
+                print(f"{name}: {'passed' if not reason else 'failed (' + reason + ')'} in {elapsed:.2f}s")
+
+
+def checked_model_catalog(stats):
+    global _forced_refresh_done
+    keys = provider_keys()
+    if not any(keys.values()):
+        raise RuntimeError("Set at least one of GEMINIAPIKEY, GROQAPIKEY or NVIDIAKEY")
+    catalog = load_catalog()
+    force_refresh = os.getenv("REFRESH_MODEL_CACHE") == "1" and not _forced_refresh_done
+    if catalog_has_checks(catalog) and not force_refresh:
+        print(f"Using model checks from {catalog['probe_date']} UTC")
+        if catalog["checked_providers"] != sorted(provider for provider, key in keys.items() if key):
+            print("Configured providers changed; refresh model checks to include the new configuration")
+    else:
+        print("Refreshing provider catalogs and probing every discovered model")
+        catalog = fetch_catalogs(keys)
+        save_catalog(catalog)
+        asyncio.run(probe_catalog(catalog, keys, stats))
+        catalog["probe_date"] = datetime.now(timezone.utc).date().isoformat()
+        catalog["checked_providers"] = sorted(provider for provider, key in keys.items() if key)
+        save_catalog(catalog)
+        if force_refresh:
+            _forced_refresh_done = True
+    if catalog.get("errors"):
+        print("Provider catalog failures: " + json.dumps(catalog["errors"]))
+    return catalog
 
 
 def news_topics():
@@ -499,15 +606,44 @@ def publish(state, mode, topic):
     print(f"Published post {post['id']}")
 
 
-def reply_to_comments(state):
+def recent_media(user_id, count):
+    results = {}
+    seen_cursors = set()
+    params = {"fields": "id,timestamp", "limit": 100}
+    while True:
+        page = graph("GET", f"{user_id}/media", params=params)
+        for item in page["data"]:
+            timestamp = datetime.fromisoformat(item["timestamp"])
+            if timestamp.tzinfo is None:
+                raise ValueError("Instagram media timestamp is missing a timezone")
+            results[item["id"]] = timestamp
+        paging = page.get("paging", {})
+        if not paging.get("next"):
+            break
+        next_params = parse_qs(urlsplit(paging["next"]).query)
+        cursor = paging.get("cursors", {}).get("after") or next_params.get("after", [None])[0]
+        parameter = "after"
+        if not cursor:
+            cursor = next_params.get("until", [None])[0]
+            parameter = "until"
+        marker = (parameter, cursor)
+        if not isinstance(cursor, str) or not cursor or marker in seen_cursors:
+            raise RuntimeError("Instagram media pagination returned a missing or repeated cursor")
+        seen_cursors.add(marker)
+        params = {"fields": "id,timestamp", "limit": 100, parameter: cursor}
+    ordered = sorted(results, key=lambda media_id: (results[media_id], media_id), reverse=True)
+    return ordered[:count]
+
+
+def reply_to_comments(state, post_count=1):
     user_id = os.environ["IGUSERID"].strip()
     own_username = graph("GET", user_id, params={"fields": "username"})["username"].casefold()
-    media = graph("GET", f"{user_id}/media", params={"fields": "id", "limit": 5})
+    media = recent_media(user_id, post_count)
     errors = []
-    for post in media.get("data", []):
-        comments = graph("GET", f"{post['id']}/comments", params={"fields": "id,text,username", "limit": 100})
+    for post_id in media:
+        comments = graph("GET", f"{post_id}/comments", params={"fields": "id,text,username", "limit": 100})
         if comments.get("paging", {}).get("next"):
-            print(f"More comments exist for post {post['id']}; only the first page was checked.")
+            print(f"More comments exist for post {post_id}; only the first page was checked.")
         for comment in comments.get("data", []):
             cid = comment["id"]
             username = comment.get("username")
@@ -538,10 +674,21 @@ def reply_to_comments(state):
         raise RuntimeError(f"Failed to reply to {len(errors)} comment(s)")
 
 
+def positive_post_count(value):
+    try:
+        count = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("post count must be a positive whole number") from exc
+    if count <= 0:
+        raise argparse.ArgumentTypeError("post count must be a positive whole number")
+    return count
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["image", "reel", "preview", "comments", "suggest", "models", "catalog"], required=True)
     parser.add_argument("--topic", default="")
+    parser.add_argument("--posts", type=positive_post_count, default=1)
     args = parser.parse_args()
     if args.mode == "catalog":
         discover_catalogs()
@@ -560,7 +707,7 @@ def main():
         return
     state = load_state()
     if args.mode == "comments":
-        reply_to_comments(state)
+        reply_to_comments(state, args.posts)
     else:
         topic = args.topic.strip() or news_topics()[0]
         print(f"Topic: {topic}")

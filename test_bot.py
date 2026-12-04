@@ -1,3 +1,4 @@
+import argparse
 import contextlib
 import io
 import json
@@ -22,6 +23,9 @@ class BotTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
         patcher = patch.object(bot, "MODEL_CATALOG_FILE", Path(temp.name) / "model_catalog.json")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        patcher = patch.object(bot, "_forced_refresh_done", False)
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -104,6 +108,98 @@ class BotTests(unittest.TestCase):
                 bot.main()
                 discover.assert_called_once_with()
                 load.assert_not_called()
+
+    def test_discovery_probes_all_models_once_and_uses_passed_models(self):
+        async def fake_call(session, provider, model, key, prompt, probe=False):
+            if probe and model == "broken":
+                raise bot.ModelRequestError("HTTP 404")
+            return "OK" if probe else "Generated text"
+
+        env = {"FREE_TIER_CONFIRMED": "1", "AUTO_MODEL_DISCOVERY": "1",
+               "GROQAPIKEY": "secret", "AI_MODELS_CAPTION": "groq/working"}
+        items = [{"id": "working"}, {"id": "broken"}]
+        with patch.dict("os.environ", env, clear=True):
+            with patch.object(bot, "provider_catalog", return_value=items) as catalog:
+                with patch.object(bot, "call_model", new_callable=AsyncMock, side_effect=fake_call) as call:
+                    self.assertEqual(bot.ask_ai("first", "caption"), "Generated text")
+                    self.assertEqual(bot.ask_ai("second", "caption"), "Generated text")
+                    self.assertEqual(catalog.call_count, 1)
+                    self.assertEqual([c.args[2] for c in call.call_args_list], [
+                        "working", "broken", "working", "working"
+                    ])
+                    self.assertEqual([c.kwargs.get("probe", False) for c in call.call_args_list],
+                                     [True, True, False, False])
+        saved = json.loads(bot.MODEL_CATALOG_FILE.read_text(encoding="utf-8"))
+        self.assertTrue(saved["providers"]["groq"][0]["probe"]["ok"])
+        self.assertEqual(saved["providers"]["groq"][1]["probe"]["error"], "HTTP 404")
+        self.assertNotIn("secret", json.dumps(saved))
+
+    def test_old_catalog_is_reused_and_partial_errors_are_visible(self):
+        env = {"FREE_TIER_CONFIRMED": "1", "AUTO_MODEL_DISCOVERY": "1",
+               "GROQAPIKEY": "key", "GEMINIAPIKEY": "key"}
+        response = requests.Response()
+        response.status_code = 503
+        failure = requests.HTTPError("private", response=response)
+        async def fake_call(session, provider, model, key, prompt, probe=False):
+            return "OK" if probe else "text"
+        def fake_catalog(provider, key):
+            if provider == "gemini":
+                raise failure
+            return [{"id": "working"}]
+        output = io.StringIO()
+        with patch.dict("os.environ", env, clear=True), contextlib.redirect_stdout(output):
+            with patch.object(bot, "provider_catalog", side_effect=fake_catalog) as catalog:
+                with patch.object(bot, "call_model", new_callable=AsyncMock, side_effect=fake_call):
+                    self.assertEqual(bot.ask_ai("first", "caption"), "text")
+                    saved = json.loads(bot.MODEL_CATALOG_FILE.read_text(encoding="utf-8"))
+                    saved["probe_date"] = "2000-01-01"
+                    bot.MODEL_CATALOG_FILE.write_text(json.dumps(saved), encoding="utf-8")
+                    self.assertEqual(bot.ask_ai("second", "caption"), "text")
+                    self.assertEqual(catalog.call_count, 2)
+        self.assertIn('Provider catalog failures: {"gemini": "HTTP 503"}', output.getvalue())
+
+    def test_manual_catalog_preserves_existing_probe_results(self):
+        env = {"FREE_TIER_CONFIRMED": "1", "AUTO_MODEL_DISCOVERY": "1", "GROQAPIKEY": "key"}
+        async def fake_call(session, provider, model, key, prompt, probe=False):
+            return "OK" if probe else "text"
+        with patch.dict("os.environ", env, clear=True):
+            with patch.object(bot, "provider_catalog", side_effect=lambda *args: [{"id": "working"}]):
+                with patch.object(bot, "call_model", new_callable=AsyncMock, side_effect=fake_call) as call:
+                    bot.ask_ai("first", "caption")
+                    bot.discover_catalogs()
+                    bot.ask_ai("second", "caption")
+                    self.assertEqual(sum(bool(c.kwargs.get("probe")) for c in call.call_args_list), 1)
+
+    def test_requested_refresh_runs_only_once_per_process(self):
+        env = {"FREE_TIER_CONFIRMED": "1", "AUTO_MODEL_DISCOVERY": "1", "GROQAPIKEY": "key"}
+        async def fake_call(session, provider, model, key, prompt, probe=False):
+            return "OK" if probe else "text"
+        with patch.dict("os.environ", env, clear=True):
+            with patch.object(bot, "provider_catalog", side_effect=lambda *args: [{"id": "working"}]) as catalog:
+                with patch.object(bot, "call_model", new_callable=AsyncMock, side_effect=fake_call) as call:
+                    bot.ask_ai("first", "caption")
+                    with patch.dict("os.environ", {"REFRESH_MODEL_CACHE": "1"}):
+                        bot.ask_ai("second", "caption")
+                        bot.ask_ai("third", "caption")
+                    self.assertEqual(catalog.call_count, 2)
+                    self.assertEqual(sum(bool(c.kwargs.get("probe")) for c in call.call_args_list), 2)
+
+    def test_requested_refresh_requires_automatic_discovery_opt_in(self):
+        env = {"FREE_TIER_CONFIRMED": "1", "REFRESH_MODEL_CACHE": "1", "GROQAPIKEY": "key"}
+        with patch.dict("os.environ", env, clear=True), patch.object(bot, "provider_catalog") as catalog:
+            with self.assertRaisesRegex(RuntimeError, "AUTO_MODEL_DISCOVERY"):
+                bot.ask_ai("text", "caption")
+            catalog.assert_not_called()
+
+    def test_discovery_fails_if_no_models_pass(self):
+        env = {"FREE_TIER_CONFIRMED": "1", "AUTO_MODEL_DISCOVERY": "1", "GROQAPIKEY": "key"}
+        with patch.dict("os.environ", env, clear=True):
+            with patch.object(bot, "provider_catalog", return_value=[{"id": "broken"}]):
+                with patch.object(bot, "call_model", new_callable=AsyncMock, side_effect=bot.ModelRequestError("HTTP 404")):
+                    with self.assertRaisesRegex(RuntimeError, "No catalog models passed"):
+                        bot.ask_ai("text", "caption")
+        saved = json.loads(bot.MODEL_CATALOG_FILE.read_text(encoding="utf-8"))
+        self.assertEqual(saved["providers"]["groq"][0]["probe"]["error"], "HTTP 404")
 
     def test_preview_does_not_publish(self):
         with patch("sys.argv", ["bot.py", "--mode", "preview", "--topic", "test"]):
@@ -254,7 +350,7 @@ class BotTests(unittest.TestCase):
         state = {"last_post_date": "", "replied_comments": []}
         results = [
             {"username": "own"},
-            {"data": [{"id": "post"}]},
+            {"data": [{"id": "post", "timestamp": "2026-01-01T00:00:00+0000"}]},
             {"data": [{"id": "comment", "username": "other", "text": "Hi"}]},
             requests.Timeout(),
         ]
@@ -273,12 +369,56 @@ class BotTests(unittest.TestCase):
 
     def test_own_comment_is_skipped(self):
         state = {"last_post_date": "", "replied_comments": []}
-        results = [{"username": "MyAccount"}, {"data": [{"id": "p"}]},
+        results = [{"username": "MyAccount"}, {"data": [{"id": "p", "timestamp": "2026-01-01T00:00:00+0000"}]},
                    {"data": [{"id": "c", "username": "myaccount"}]}]
         with patch.dict("os.environ", {"IGUSERID": "123"}, clear=True):
             with patch.object(bot, "graph", side_effect=results), patch.object(bot, "ask_ai") as ai:
                 bot.reply_to_comments(state)
                 ai.assert_not_called()
+
+    def test_comments_check_requested_newest_posts_across_pages(self):
+        state = {"last_post_date": "", "replied_comments": []}
+        results = [
+            {"username": "own"},
+            {"data": [{"id": "older", "timestamp": "2025-01-01T00:00:00+0000"},
+                      {"id": "newest", "timestamp": "2026-04-01T00:00:00+0000"}],
+             "paging": {"next": "opaque URL", "cursors": {"after": "next-cursor"}}},
+            {"data": [{"id": "middle", "timestamp": "2026-03-01T00:00:00+0000"}]},
+            {"data": []},
+            {"data": []},
+        ]
+        with patch.dict("os.environ", {"IGUSERID": "123"}, clear=True):
+            with patch.object(bot, "graph", side_effect=results) as graph:
+                bot.reply_to_comments(state, 2)
+        self.assertEqual(graph.call_args_list[2].kwargs["params"]["after"], "next-cursor")
+        self.assertEqual([call.args[1] for call in graph.call_args_list[3:]],
+                         ["newest/comments", "middle/comments"])
+
+    def test_media_pagination_rejects_repeated_cursor(self):
+        page = {"data": [], "paging": {"next": "next", "cursors": {"after": "same"}}}
+        with patch.object(bot, "graph", return_value=page):
+            with self.assertRaisesRegex(RuntimeError, "repeated cursor"):
+                bot.recent_media("123", 3)
+
+    def test_media_pagination_supports_time_cursor_without_reusing_next_url(self):
+        pages = [
+            {"data": [], "paging": {"next": "https://example.com/ignored?until=123&access_token=secret"}},
+            {"data": [{"id": "p", "timestamp": "2026-01-01T00:00:00+0000"}]},
+        ]
+        with patch.object(bot, "graph", side_effect=pages) as graph:
+            self.assertEqual(bot.recent_media("123", 1), ["p"])
+        self.assertEqual(graph.call_args.args[1], "123/media")
+        self.assertEqual(graph.call_args.kwargs["params"],
+                         {"fields": "id,timestamp", "limit": 100, "until": "123"})
+
+    def test_comments_mode_validates_and_passes_post_count(self):
+        with patch("sys.argv", ["bot.py", "--mode", "comments", "--posts", "12"]):
+            with patch.object(bot, "load_state", return_value={}), patch.object(bot, "reply_to_comments") as reply:
+                bot.main()
+                reply.assert_called_once_with({}, 12)
+        for value in ("0", "-1", "abc"):
+            with self.subTest(value=value), self.assertRaises(argparse.ArgumentTypeError):
+                bot.positive_post_count(value)
 
 
 if __name__ == "__main__":
