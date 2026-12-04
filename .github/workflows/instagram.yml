@@ -1,0 +1,51 @@
+name: Instagram bot
+
+on:
+  schedule:
+    - cron: "15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-bot
+  cancel-in-progress: false
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests Pillow
+
+      - name: Run bot
+        env:
+          GEMINIAPIKEY: ${{ secrets.GEMINIAPIKEY }}
+          NVIDIAKEY: ${{ secrets.NVIDIAKEY }}
+          POLLINATIONSKEY: ${{ secrets.POLLINATIONSKEY }}
+          IGACCESSTOKEN: ${{ secrets.IGACCESSTOKEN }}
+          IGUSERID: ${{ secrets.IGUSERID }}
+        run: python bot.py
+
+      - name: Save state
+        if: always()
+        run: |
+          if [ ! -f state.json ]; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add state.json
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "Update Instagram bot state"
+          git push
