@@ -1,0 +1,1156 @@
+{
+  "generated_at": "2026-12-04T20:34:50.211782+00:00",
+  "providers": {
+    "gemini": [
+      {
+        "id": "gemini-2.5-flash-preview-tts",
+        "supported_generation_methods": [
+          "countTokens",
+          "generateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.251,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "gemini-2.5-pro-preview-tts",
+        "supported_generation_methods": [
+          "countTokens",
+          "generateContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.097,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemma-4-26b-a4b-it",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens"
+        ],
+        "probe": {
+          "ok": true,
+          "seconds": 1.096,
+          "error": ""
+        }
+      },
+      {
+        "id": "gemma-4-31b-it",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 3.004,
+          "error": "timeout"
+        }
+      },
+      {
+        "id": "gemini-flash-latest",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 3.004,
+          "error": "timeout"
+        }
+      },
+      {
+        "id": "gemini-flash-lite-latest",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 3.004,
+          "error": "timeout"
+        }
+      },
+      {
+        "id": "gemini-pro-latest",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.091,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemini-2.5-pro",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.104,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "gemini-2.5-flash",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.098,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "gemini-2.5-flash-lite",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.097,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "gemini-2.5-flash-image",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.099,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemini-3-flash-preview",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": true,
+          "seconds": 1.075,
+          "error": ""
+        }
+      },
+      {
+        "id": "gemini-3.1-pro-preview",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.085,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemini-3.1-pro-preview-customtools",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.086,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemini-3.1-flash-lite-preview",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": true,
+          "seconds": 2.867,
+          "error": ""
+        }
+      },
+      {
+        "id": "gemini-3.1-flash-lite",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": true,
+          "seconds": 0.676,
+          "error": ""
+        }
+      },
+      {
+        "id": "gemini-3-pro-image-preview",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.072,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemini-3-pro-image",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.074,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "nano-banana-pro-preview",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.064,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemini-3.1-flash-image-preview",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.082,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemini-3.1-flash-image",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.071,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemini-3.1-flash-lite-image",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.083,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemini-nano-banana-2.1",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.055,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemini-3.5-flash",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 3.004,
+          "error": "timeout"
+        }
+      },
+      {
+        "id": "gemini-3.5-flash-lite",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": true,
+          "seconds": 0.892,
+          "error": ""
+        }
+      },
+      {
+        "id": "gemini-omni-flash-preview",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.083,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemini-omni-1.1-flash",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.083,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemini-omni-1.2-flash",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.064,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemini-3.5-transcribe",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.255,
+          "error": "ValueError"
+        }
+      },
+      {
+        "id": "gemini-3.6-flash",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 3.001,
+          "error": "timeout"
+        }
+      },
+      {
+        "id": "gemini-3.7-flash",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 3.004,
+          "error": "timeout"
+        }
+      },
+      {
+        "id": "gemini-3.8-flash",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 3.004,
+          "error": "timeout"
+        }
+      },
+      {
+        "id": "gemini-4-argon",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.136,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "gemini-4-carbon",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.07,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemini-4-hydrogen",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 3.004,
+          "error": "timeout"
+        }
+      },
+      {
+        "id": "gemini-4-neon",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.07,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "lyria-3-clip-preview",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.074,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "lyria-3-pro-preview",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.072,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "lyria-3.5",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.076,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemini-3.1-flash-tts-preview",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.291,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "gemini-3.8-flash-tts",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 3.002,
+          "error": "timeout"
+        }
+      },
+      {
+        "id": "gemini-3.8-flash-lite-tts",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 2.02,
+          "error": "KeyError"
+        }
+      },
+      {
+        "id": "gemini-robotics-er-2-preview",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens",
+          "createCachedContent",
+          "batchGenerateContent"
+        ],
+        "probe": {
+          "ok": true,
+          "seconds": 0.768,
+          "error": ""
+        }
+      },
+      {
+        "id": "gemini-2.5-computer-use-preview-10-2025",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.072,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "antigravity-preview-05-2026",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.258,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "antigravity-preview-09-2026",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.365,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "antigravity-preview-latest",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.275,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "deep-research-max-preview-04-2026",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.056,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "deep-research-preview-04-2026",
+        "supported_generation_methods": [
+          "generateContent",
+          "countTokens"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.071,
+          "error": "HTTP 429"
+        }
+      },
+      {
+        "id": "gemini-embedding-001",
+        "supported_generation_methods": [
+          "embedContent",
+          "countTextTokens",
+          "countTokens",
+          "asyncBatchEmbedContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.052,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "gemini-embedding-2-preview",
+        "supported_generation_methods": [
+          "embedContent",
+          "countTextTokens",
+          "countTokens",
+          "asyncBatchEmbedContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.078,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "gemini-embedding-2",
+        "supported_generation_methods": [
+          "embedContent",
+          "countTextTokens",
+          "countTokens",
+          "asyncBatchEmbedContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.069,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "aqa",
+        "supported_generation_methods": [
+          "generateAnswer"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.068,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "gemini-3.5-transcribe-live",
+        "supported_generation_methods": [
+          "bidiGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.075,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "gemini-2.5-flash-native-audio-latest",
+        "supported_generation_methods": [
+          "countTokens",
+          "bidiGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.06,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "gemini-2.5-flash-native-audio-preview-09-2025",
+        "supported_generation_methods": [
+          "countTokens",
+          "bidiGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.067,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "gemini-2.5-flash-native-audio-preview-12-2025",
+        "supported_generation_methods": [
+          "countTokens",
+          "bidiGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.065,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "gemini-3.1-flash-live-preview",
+        "supported_generation_methods": [
+          "bidiGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.118,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "gemini-3.8-live",
+        "supported_generation_methods": [
+          "bidiGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.057,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "gemini-3.8-live-extended-thinking",
+        "supported_generation_methods": [
+          "bidiGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.05,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "gemini-4-live",
+        "supported_generation_methods": [
+          "bidiGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.067,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "genie-4",
+        "supported_generation_methods": [],
+        "probe": {
+          "ok": false,
+          "seconds": 0.052,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "gemini-robotics-er-2-streaming-preview",
+        "supported_generation_methods": [
+          "bidiGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.058,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "gemini-3.5-live-translate-preview",
+        "supported_generation_methods": [
+          "bidiGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.049,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "gemini-4-live-translate",
+        "supported_generation_methods": [
+          "bidiGenerateContent"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.052,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "lyria-realtime-exp",
+        "supported_generation_methods": [
+          "bidiGenerateMusic"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.065,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "gemini-decision-1",
+        "supported_generation_methods": [
+          "createDecision"
+        ],
+        "probe": {
+          "ok": false,
+          "seconds": 0.055,
+          "error": "HTTP 404"
+        }
+      }
+    ],
+    "groq": [
+      {
+        "id": "canopylabs/orpheus-v1-english",
+        "active": true,
+        "probe": {
+          "ok": false,
+          "seconds": 0.102,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "meta-llama/llama-prompt-guard-2-86m",
+        "active": true,
+        "probe": {
+          "ok": true,
+          "seconds": 0.102,
+          "error": ""
+        }
+      },
+      {
+        "id": "openai/gpt-oss-20b",
+        "active": true,
+        "probe": {
+          "ok": true,
+          "seconds": 0.268,
+          "error": ""
+        }
+      },
+      {
+        "id": "openai/gpt-oss-120b",
+        "active": true,
+        "probe": {
+          "ok": false,
+          "seconds": 0.307,
+          "error": "ValueError"
+        }
+      },
+      {
+        "id": "openai/gpt-oss-safeguard-20b",
+        "active": true,
+        "probe": {
+          "ok": true,
+          "seconds": 0.468,
+          "error": ""
+        }
+      },
+      {
+        "id": "qwen/qwen3.8-27b",
+        "active": true,
+        "probe": {
+          "ok": true,
+          "seconds": 0.093,
+          "error": ""
+        }
+      },
+      {
+        "id": "canopylabs/orpheus-arabic-saudi",
+        "active": true,
+        "probe": {
+          "ok": false,
+          "seconds": 0.055,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "whisper-large-v3-turbo",
+        "active": true,
+        "probe": {
+          "ok": false,
+          "seconds": 0.055,
+          "error": "HTTP 400"
+        }
+      },
+      {
+        "id": "meta-llama/llama-prompt-guard-2-22m",
+        "active": true,
+        "probe": {
+          "ok": true,
+          "seconds": 0.09,
+          "error": ""
+        }
+      },
+      {
+        "id": "allam-2-7b",
+        "active": true,
+        "probe": {
+          "ok": true,
+          "seconds": 0.319,
+          "error": ""
+        }
+      },
+      {
+        "id": "whisper-large-v3",
+        "active": true,
+        "probe": {
+          "ok": false,
+          "seconds": 0.052,
+          "error": "HTTP 400"
+        }
+      }
+    ],
+    "nvidia": [
+      {
+        "id": "bigcode/starcoder2-15b",
+        "probe": {
+          "ok": false,
+          "seconds": 0.118,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "fastino/gliner2-pii",
+        "probe": {
+          "ok": false,
+          "seconds": 0.239,
+          "error": "HTTP 422"
+        }
+      },
+      {
+        "id": "google/gemma-3-12b-it",
+        "probe": {
+          "ok": false,
+          "seconds": 0.074,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "google/gemma-3-4b-it",
+        "probe": {
+          "ok": false,
+          "seconds": 0.065,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "minimaxai/minimax-m3.1-flash",
+        "probe": {
+          "ok": false,
+          "seconds": 3.004,
+          "error": "timeout"
+        }
+      },
+      {
+        "id": "mistralai/mistral-large-4-1t-a52b",
+        "probe": {
+          "ok": false,
+          "seconds": 3.002,
+          "error": "timeout"
+        }
+      },
+      {
+        "id": "moonshotai/kimi-k3.1-pro",
+        "probe": {
+          "ok": false,
+          "seconds": 3.003,
+          "error": "timeout"
+        }
+      },
+      {
+        "id": "nvidia/ai-synthetic-video-detector",
+        "probe": {
+          "ok": false,
+          "seconds": 0.777,
+          "error": "HTTP 500"
+        }
+      },
+      {
+        "id": "nvidia/cosmos-reason2-8b",
+        "probe": {
+          "ok": false,
+          "seconds": 0.073,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "nvidia/embed-qa-4",
+        "probe": {
+          "ok": false,
+          "seconds": 0.038,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "nvidia/ising-calibration-1.5-31b",
+        "probe": {
+          "ok": true,
+          "seconds": 1.382,
+          "error": ""
+        }
+      },
+      {
+        "id": "nvidia/llama-3.1-nemoguard-8b-topic-control",
+        "probe": {
+          "ok": false,
+          "seconds": 0.212,
+          "error": "HTTP 500"
+        }
+      },
+      {
+        "id": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
+        "probe": {
+          "ok": true,
+          "seconds": 0.896,
+          "error": ""
+        }
+      },
+      {
+        "id": "nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1",
+        "probe": {
+          "ok": false,
+          "seconds": 0.039,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "nvidia/llama-3.2-nv-embedqa-1b-v1",
+        "probe": {
+          "ok": false,
+          "seconds": 0.038,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        "probe": {
+          "ok": true,
+          "seconds": 0.584,
+          "error": ""
+        }
+      },
+      {
+        "id": "nvidia/nemotron-3-ultra-550b-a55b",
+        "probe": {
+          "ok": false,
+          "seconds": 3.001,
+          "error": "timeout"
+        }
+      },
+      {
+        "id": "nvidia/nemotron-3.5-bolt-e4b",
+        "probe": {
+          "ok": true,
+          "seconds": 0.316,
+          "error": ""
+        }
+      },
+      {
+        "id": "nvidia/nemotron-3.5-content-safety",
+        "probe": {
+          "ok": false,
+          "seconds": 0.064,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "nvidia/nemotron-3.5-embed-1b",
+        "probe": {
+          "ok": false,
+          "seconds": 0.038,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "nvidia/nemotron-3.5-embed-8b",
+        "probe": {
+          "ok": false,
+          "seconds": 0.037,
+          "error": "HTTP 404"
+        }
+      },
+      {
+        "id": "nvidia/nemotron-3.5-lightning-30b-a3b"
+      },
+      {
+        "id": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      },
+      {
+        "id": "nvidia/nv-embedqa-mistral-7b-v2"
+      },
+      {
+        "id": "nvidia/nvclip"
+      },
+      {
+        "id": "nvidia/riva-translate-4b-instruct-v2"
+      },
+      {
+        "id": "poolside/laguna-xs-2.1"
+      },
+      {
+        "id": "snowflake/arctic-embed-l"
+      },
+      {
+        "id": "stepfun-ai/step-5-preview"
+      },
+      {
+        "id": "thinkingmachines/inkling-2-small"
+      },
+      {
+        "id": "z-ai/glm-5.3-flash"
+      }
+    ]
+  },
+  "skipped": [],
+  "errors": {}
+}
