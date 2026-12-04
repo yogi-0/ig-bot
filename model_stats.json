@@ -1,7 +1,7 @@
 {
   "tasks": {
     "reel_script": {
-      "calls": 2,
+      "calls": 3,
       "models": {
         "gemini/gemini-4-hydrogen": {
           "successes": 0,
@@ -84,13 +84,18 @@
           "last_error": "JSONDecodeError"
         },
         "gemini/gemini-3.1-flash-lite-preview": {
-          "successes": 1,
+          "successes": 2,
           "failures": 0,
           "recent": [
             {
               "ok": true,
               "seconds": 2.623,
               "generation_seconds": 2.623
+            },
+            {
+              "ok": true,
+              "seconds": 1.623,
+              "generation_seconds": 1.623
             }
           ],
           "last_error": ""
