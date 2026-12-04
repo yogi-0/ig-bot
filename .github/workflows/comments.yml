@@ -1,0 +1,16 @@
+name: Instagram comment checks
+
+on:
+  schedule:
+    - cron: "15 * * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  comments:
+    uses: ./.github/workflows/instagram.yml
+    with:
+      mode: comments
+      post_count: "3"
+    secrets: inherit
