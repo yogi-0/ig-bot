@@ -1,0 +1,9 @@
+.venv/
+node_modules/
+build/
+public/voice.mp3
+__pycache__/
+state.json.tmp
+model_stats.json.tmp
+model_catalog.json
+model_catalog.json.tmp
