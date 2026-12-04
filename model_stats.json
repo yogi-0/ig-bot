@@ -96,6 +96,35 @@
           "last_error": ""
         }
       }
+    },
+    "comment_reply": {
+      "calls": 1,
+      "models": {
+        "gemini/gemma-4-26b-a4b-it": {
+          "successes": 0,
+          "failures": 1,
+          "recent": [
+            {
+              "ok": false,
+              "seconds": 0.204,
+              "generation_seconds": 0.204
+            }
+          ],
+          "last_error": "HTTP 503"
+        },
+        "gemini/gemini-flash-lite-latest": {
+          "successes": 1,
+          "failures": 0,
+          "recent": [
+            {
+              "ok": true,
+              "seconds": 0.376,
+              "generation_seconds": 0.376
+            }
+          ],
+          "last_error": ""
+        }
+      }
     }
   },
   "health": {
