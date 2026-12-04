@@ -55,11 +55,11 @@ def ask_ai(prompt):
         NVIDIA_ENDPOINT,
         headers={"Authorization": f"Bearer {NVIDIA_KEY}"},
         json={
-            "model": "meta/llama-3.1-70b-instruct",
+            "model": "google/gemma-3-12b-it",
             "messages": [{"role": "user", "content": prompt}],
             "max_tokens": 300,
         },
-        timeout=30,
+        timeout=120,
     )
     r.raise_for_status()
     return r.json()["choices"][0]["message"]["content"].strip()
