@@ -620,7 +620,9 @@ def wait_for_container(container_id):
     raise TimeoutError(f"Instagram container {container_id} did not finish")
 
 
-def publish(state, mode, topic):
+def publish(state, mode, topic, approval=""):
+    if approval != "APPROVE":
+        raise RuntimeError("Publishing is blocked. Review the preview, then explicitly approve with --approval APPROVE.")
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     if state.get("pending_publish"):
         raise RuntimeError("A previous publish has an uncertain outcome. Check Instagram and resolve pending_publish in state.json before retrying.")
@@ -741,6 +743,7 @@ def main():
     parser.add_argument("--mode", choices=["image", "reel", "preview", "comments", "suggest", "models", "catalog"], required=True)
     parser.add_argument("--topic", default="")
     parser.add_argument("--posts", type=positive_post_count, default=1)
+    parser.add_argument("--approval", default=os.getenv("IG_PUBLISH_APPROVAL", ""))
     args = parser.parse_args()
     if args.mode == "catalog":
         discover_catalogs()
@@ -763,7 +766,7 @@ def main():
     else:
         topic = args.topic.strip() or news_topics()[0]
         print(f"Topic: {topic}")
-        publish(state, args.mode, topic)
+        publish(state, args.mode, topic, approval=args.approval)
 
 
 if __name__ == "__main__":
