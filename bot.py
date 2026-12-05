@@ -19,6 +19,15 @@ import edge_tts
 import requests
 from PIL import Image, ImageOps
 
+from viral_discovery import (
+    DEFAULT_HASHTAGS,
+    build_discovery_report,
+    discover_instagram_hashtags,
+    load_manual_references,
+    parse_news_rss,
+    render_markdown,
+)
+
 ROOT = Path(__file__).resolve().parent
 STATE_FILE = ROOT / "state.json"
 MODEL_STATS_FILE = ROOT / "model_stats.json"
@@ -475,6 +484,59 @@ def news_topics():
     return topics
 
 
+def discover_viral_content(per_hashtag=10):
+    """Collect trend signals from permitted sources and save a reviewable report."""
+    user_id = os.getenv("IGUSERID", "").strip()
+    hashtags = [
+        item.strip().lstrip("#")
+        for item in os.getenv("VIRAL_HASHTAGS", ",".join(DEFAULT_HASHTAGS)).split(",")
+        if item.strip()
+    ]
+    instagram = []
+    errors = []
+    if user_id and os.getenv("IGACCESSTOKEN", "").strip():
+        found, errors = discover_instagram_hashtags(
+            lambda path, params: graph("GET", path, params=params),
+            user_id,
+            hashtags,
+            per_hashtag=per_hashtag,
+        )
+        instagram.extend(found)
+    else:
+        errors.append({"hashtag": "all", "error": "Instagram API credentials missing (IGUSERID/IGACCESSTOKEN)"})
+
+    news = []
+    try:
+        response = requests.get(
+            FEED_URL,
+            params={
+                "q": "viral trends AI technology science psychology history business productivity",
+                "hl": "en-IN", "gl": "IN", "ceid": "IN:en",
+            },
+            timeout=TIMEOUT,
+        )
+        response.raise_for_status()
+        news = parse_news_rss(response.content, limit=15)
+    except (requests.RequestException, ValueError):
+        errors.append({"hashtag": "news_rss", "error": "FeedUnavailable"})
+
+    manual = load_manual_references(ROOT / "trend_sources.json")
+    report = build_discovery_report(instagram, news, manual, errors)
+    output_dir = ROOT / "discovery"
+    output_dir.mkdir(exist_ok=True)
+    (output_dir / "viral_discovery.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+    (output_dir / "viral_discovery.md").write_text(
+        render_markdown(report), encoding="utf-8"
+    )
+    print(f"Discovery report saved: {output_dir / 'viral_discovery.md'}")
+    print(f"Instagram candidates: {len(instagram)} | news topics: {len(news)} | manual references: {len(manual)}")
+    if errors:
+        print("Some sources were unavailable; see discovery/viral_discovery.json")
+
+
 def graph(method, path, **kwargs):
     token = os.environ["IGACCESSTOKEN"].strip()
     response = requests.request(
@@ -926,7 +988,7 @@ def positive_post_count(value):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["image", "reel", "preview", "comments", "suggest", "models", "catalog"], required=True)
+    parser.add_argument("--mode", choices=["image", "reel", "preview", "comments", "suggest", "discover", "models", "catalog"], required=True)
     parser.add_argument("--topic", default="")
     parser.add_argument("--posts", type=positive_post_count, default=1)
     parser.add_argument("--approval", default=os.getenv("IG_PUBLISH_APPROVAL", ""))
@@ -936,6 +998,9 @@ def main():
         return
     if args.mode == "models":
         print_model_stats()
+        return
+    if args.mode == "discover":
+        discover_viral_content(args.posts)
         return
     if args.mode == "suggest":
         for title in news_topics():
