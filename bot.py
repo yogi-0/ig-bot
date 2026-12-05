@@ -614,10 +614,16 @@ def generate_sarvam_audio(text, output_path):
         raise RuntimeError("SARVAM_API_KEY is required when Sarvam TTS is selected")
     language = os.getenv("REEL_LANGUAGE", "mixed").strip().lower()
     language_code = "en-IN" if language == "english" else "hi-IN"
+    speaker = os.getenv("SARVAM_TTS_SPEAKER", "ishita_enhi_companion").strip()
+    # Sarvam has no ishita_enhi_stories persona; map the old configured value
+    # to Ishita's supported English-Hindi companion voice instead of returning HTTP 400.
+    if speaker == "ishita_enhi_stories":
+        print("Sarvam voice 'ishita_enhi_stories' is unavailable; using 'ishita_enhi_companion'.")
+        speaker = "ishita_enhi_companion"
     payload = {
         "text": text,
         "model": os.getenv("SARVAM_TTS_MODEL", "bulbul:v4-flash"),
-        "speaker": os.getenv("SARVAM_TTS_SPEAKER", "shubh_enhi_ads"),
+        "speaker": speaker,
         "language_code": language_code,
         "output_audio_codec": "mp3",
         "pace": float(os.getenv("SARVAM_TTS_PACE", "1.0")),
