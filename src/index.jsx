@@ -28,10 +28,10 @@ const Reel = ({title, scenes, sceneTimings = []}) => {
         <div style={{opacity, fontSize: 43, fontWeight: 700, lineHeight: 1.3, overflowWrap: "anywhere"}}>{scenes[index]}</div>
       </div>
       <div style={{position: "absolute", bottom: 88, left: 64, right: 64, height: 8, background: "#ffffff33", borderRadius: 8, overflow: "hidden"}}>
-        <div style={{width: \`\${(frame / durationInFrames) * 100}%\`, height: "100%", background: "#68e5d2"}} />
+        <div style={{width: `${(frame / durationInFrames) * 100}%`, height: "100%", background: "#68e5d2"}} />
       </div>
       <div style={{position: "absolute", bottom: 112, left: 64, right: 64, height: 4, background: "#ffffff22", borderRadius: 4}}>
-        <div style={{width: \`\${sceneProgress * 100}%\`, height: "100%", background: "#ffffffcc", borderRadius: 4}} />
+        <div style={{width: `${sceneProgress * 100}%`, height: "100%", background: "#ffffffcc", borderRadius: 4}} />
       </div>
     </AbsoluteFill>
   );
