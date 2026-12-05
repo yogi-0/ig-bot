@@ -60,3 +60,4 @@ The `preview` mode only generates a Reel artifact and never publishes. After rev
 that artifact, start a separate manual workflow run using `image` or `reel` and type
 exactly `APPROVE` into the `publish_approval` input. Publishing is blocked if that
 confirmation is absent. Do not put access tokens or API keys in workflow inputs.
+
