@@ -44,7 +44,23 @@ Sarvam currently lists Bulbul v4 Flash at ₹2 per 1,000 characters on pay-as-yo
 check your dashboard for available starter credits and current account rates. API usage is
 not guaranteed to remain free. See [Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing).
 
-### AI explainer visuals
+### Retention-first Reel storytelling
+
+Reel scripts follow a three-beat curiosity loop to encourage viewers to stay:
+1. **Hook:** introduce a familiar belief or assumption (A), then tease a credible
+   contradiction or overlooked alternative (B) without giving away the answer.
+2. **Tension:** explain why A seems convincing, offer a concrete clue or example,
+   and add a short mini-hook before the reveal.
+3. **Payoff:** explain B, resolve the opening question, and finish with a useful takeaway.
+
+The script generator considers multiple hook approaches before selecting one. It must
+keep the contrast factual: no fabricated controversy, fake "only way" claims, or
+unsupported statistics. When a topic has no genuine contradiction, it should use a
+real nuance, exception, or overlooked alternative instead of forcing a false binary.
+The three-scene format, Hindi/English script rules, and manual publishing approval
+remain unchanged.
+
+## AI explainer visuals
 
 Reel previews now create a separate visual storyboard and generate one cinematic illustration
 for each spoken scene using the existing Pollinations image API. Remotion crops the images
