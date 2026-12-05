@@ -15,7 +15,7 @@ An Instagram bot that creates content, publishes posts and Reels, and replies to
 ## Limitations
 
 - It does not find viral Instagram posts or comment on other accounts’ posts.
-- Reels use animated templates, not cinematic AI-generated video.
+- Reels use three scene-specific AI-generated illustrations with cinematic camera motion, animated captions, and transitions; they are not full AI-generated video clips.
 - AI provider usage can incur charges; configure spending limits.
 - Publishing is limited to one post per UTC day.
 
@@ -43,6 +43,20 @@ keeps Edge TTS as a fallback when no Sarvam key is configured.
 Sarvam currently lists Bulbul v4 Flash at ₹2 per 1,000 characters on pay-as-you-go pricing;
 check your dashboard for available starter credits and current account rates. API usage is
 not guaranteed to remain free. See [Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing).
+
+### AI explainer visuals
+
+Reel previews now create a separate visual storyboard and generate one cinematic illustration
+for each spoken scene using the existing Pollinations image API. Remotion crops the images
+to portrait 9:16 and adds slow camera movement, layered gradients, scene labels, and
+synchronized captions. The renderer uses generated still images rather than full AI video
+clips, which keeps the workflow lighter and more cost-conscious.
+
+The workflow needs the existing `POLLINATIONSKEY` secret and
+`FREE_TIER_CONFIRMED=1` repository variable. A Reel preview makes three image-generation
+requests in addition to its script, storyboard, and voice-generation calls. Check the
+provider's current pricing and configure billing limits before enabling paid usage; a
+preview does not publish to Instagram, but provider calls may still incur charges.
 
 ### Edge TTS fallback
 
