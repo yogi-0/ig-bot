@@ -1,7 +1,7 @@
 {
   "tasks": {
     "reel_script": {
-      "calls": 7,
+      "calls": 8,
       "models": {
         "gemini/gemini-4-hydrogen": {
           "successes": 0,
@@ -85,7 +85,7 @@
         },
         "gemini/gemini-3.1-flash-lite-preview": {
           "successes": 6,
-          "failures": 0,
+          "failures": 1,
           "recent": [
             {
               "ok": true,
@@ -116,6 +116,23 @@
               "ok": true,
               "seconds": 1.159,
               "generation_seconds": 1.159
+            },
+            {
+              "ok": false,
+              "seconds": 90.062,
+              "generation_seconds": 90.062
+            }
+          ],
+          "last_error": "timeout"
+        },
+        "gemini/gemini-3.1-flash-lite": {
+          "successes": 1,
+          "failures": 0,
+          "recent": [
+            {
+              "ok": true,
+              "seconds": 1.81,
+              "generation_seconds": 1.81
             }
           ],
           "last_error": ""
@@ -152,16 +169,57 @@
       }
     },
     "reel_storyboard": {
-      "calls": 1,
+      "calls": 2,
       "models": {
         "gemini/gemma-4-26b-a4b-it": {
           "successes": 1,
-          "failures": 0,
+          "failures": 1,
           "recent": [
             {
               "ok": true,
               "seconds": 10.975,
               "generation_seconds": 10.975
+            },
+            {
+              "ok": false,
+              "seconds": 0.38,
+              "generation_seconds": 0.38
+            }
+          ],
+          "last_error": "HTTP 503"
+        },
+        "gemini/gemini-flash-lite-latest": {
+          "successes": 0,
+          "failures": 1,
+          "recent": [
+            {
+              "ok": false,
+              "seconds": 1.616,
+              "generation_seconds": 1.616
+            }
+          ],
+          "last_error": "JSONDecodeError"
+        },
+        "gemini/gemini-3-flash-preview": {
+          "successes": 0,
+          "failures": 1,
+          "recent": [
+            {
+              "ok": false,
+              "seconds": 13.017,
+              "generation_seconds": 13.017
+            }
+          ],
+          "last_error": "JSONDecodeError"
+        },
+        "gemini/gemini-3.1-flash-lite-preview": {
+          "successes": 1,
+          "failures": 0,
+          "recent": [
+            {
+              "ok": true,
+              "seconds": 2.025,
+              "generation_seconds": 2.025
             }
           ],
           "last_error": ""
