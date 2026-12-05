@@ -310,6 +310,18 @@ class BotTests(unittest.TestCase):
         self.assertEqual(kwargs["json"]["language_code"], "hi-IN")
         self.assertEqual(kwargs["json"]["output_audio_codec"], "mp3")
 
+    def test_sarvam_tts_surfaces_api_validation_error(self):
+        response = Mock()
+        response.ok = False
+        response.status_code = 400
+        response.status = 400
+        response.json.return_value = {"error": {"message": "Speaker is not compatible with model", "request_id": "test-request"}}
+        with patch.dict("os.environ", {"SARVAM_API_KEY": "test-key"}, clear=True), patch(
+            "bot.requests.post", return_value=response
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Speaker is not compatible with model"):
+                bot.generate_sarvam_audio("नमस्ते", "unused.mp3")
+
     def test_sarvam_tts_requires_api_key(self):
         with patch.dict("os.environ", {}, clear=True), self.assertRaisesRegex(RuntimeError, "SARVAM_API_KEY"):
             bot.generate_sarvam_audio("नमस्ते", "unused.mp3")
