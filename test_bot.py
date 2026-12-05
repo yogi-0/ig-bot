@@ -245,6 +245,26 @@ class BotTests(unittest.TestCase):
         with self.assertRaisesRegex(bot.ModelRequestError, "response content is not text"):
             asyncio.run(bot.call_model(session, "gemini", "model", "key", "prompt"))
 
+    def test_voice_selection_prefers_hindi_for_devanagari(self):
+        with patch.dict("os.environ", {"REEL_VOICE_HI": "hi-IN-SwaraNeural"}, clear=True):
+            self.assertEqual(bot.voice_for_text("यह एक हिन्दी वाक्य है"), "hi-IN-SwaraNeural")
+
+    def test_voice_selection_uses_english_for_latin_script(self):
+        with patch.dict("os.environ", {"REEL_VOICE_EN": "en-US-AriaNeural"}, clear=True):
+            self.assertEqual(bot.voice_for_text("A clear English sentence"), "en-US-AriaNeural")
+
+    def test_scene_frame_timings_are_contiguous_and_rounded_up(self):
+        self.assertEqual(bot.scene_frame_timings([1.0, 1.01, 0.5]), [
+            {"startFrame": 0, "endFrame": 30},
+            {"startFrame": 30, "endFrame": 61},
+            {"startFrame": 61, "endFrame": 76},
+        ])
+
+    def test_scene_frame_timings_reject_invalid_durations(self):
+        for durations in ([0], [-1], ["1"]):
+            with self.subTest(durations=durations), self.assertRaises(ValueError):
+                bot.scene_frame_timings(durations)
+
     def test_preview_does_not_publish(self):
         with patch("sys.argv", ["bot.py", "--mode", "preview", "--topic", "test"]):
             with patch.object(bot, "make_reel", return_value=(Path("preview.mp4"), "caption")), patch.object(bot, "publish") as publish:
