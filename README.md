@@ -35,7 +35,7 @@ keeps Edge TTS as a fallback when no Sarvam key is configured.
 2. Set the following repository Actions variables (Settings → Secrets and variables → Actions → Variables):
    - `REEL_TTS_PROVIDER`: `auto` (default), `sarvam`, or `edge`. `auto` uses Sarvam when the key exists.
    - `SARVAM_TTS_MODEL`: defaults to `bulbul:v4-flash`.
-   - `SARVAM_TTS_SPEAKER`: defaults to `shubh_enhi_ads`, a code-mixed English/Hindi persona. You can audition other `enhi` personas in Sarvam's voice catalog.
+   - `SARVAM_TTS_SPEAKER`: defaults to `ishita_enhi_companion`, a female English-Hindi voice. `ishita_enhi_stories` is not in Sarvam's current v4 voice catalog; if that old value is configured, the bot maps it to `ishita_enhi_companion`. Other valid code-mixed voices include `ishita_enhi_customer`, `ishita_enhi_customer_expressive`, `shalini_enhi_companion`, `simran_enhi_companion`, and `simran_enhi_customer`.
    - `SARVAM_TTS_PACE`: defaults to `1.0`.
    - `SARVAM_TTS_TEMPERATURE`: defaults to `0.7`.
    - `REEL_LANGUAGE`: `mixed` (default), `english`, or `hindi`.
