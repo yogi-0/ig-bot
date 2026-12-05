@@ -1,9 +1,11 @@
 import argparse
+import base64
 import asyncio
 import io
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import time
@@ -518,13 +520,73 @@ def parse_reel_script(raw):
     return title, scenes, caption
 
 
+def configured_edge_voice(env_name, default):
+    """Read a voice ID; ignore descriptive labels accidentally pasted into Actions vars."""
+    candidate = os.getenv(env_name, "").strip()
+    if not candidate:
+        return default
+    if not re.fullmatch(r"[a-z]{2,3}-[A-Z]{2}-[A-Za-z0-9:]+", candidate):
+        print(f"Warning: {env_name} is not an Edge TTS voice ID; using {default}.")
+        return default
+    return candidate
+
+
 def voice_for_text(text):
     """Choose a free Edge TTS voice based on the script's dominant writing system."""
-    hindi_chars = sum("\u0900" <= char <= "\u097f" for char in text)
+    hindi_chars = sum(0x0900 <= ord(char) <= 0x097F for char in text)
     latin_chars = sum(char.isascii() and char.isalpha() for char in text)
     if hindi_chars > latin_chars:
-        return os.getenv("REEL_VOICE_HI", "hi-IN-SwaraNeural").strip()
-    return os.getenv("REEL_VOICE_EN", "en-US-AriaNeural").strip()
+        return configured_edge_voice("REEL_VOICE_HI", "hi-IN-SwaraNeural")
+    return configured_edge_voice("REEL_VOICE_EN", "en-US-AriaNeural")
+
+
+def generate_sarvam_audio(text, output_path):
+    """Generate code-mixed Hindi/English narration with Sarvam Bulbul v4 Flash."""
+    api_key = os.getenv("SARVAM_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("SARVAM_API_KEY is required when Sarvam TTS is selected")
+    language = os.getenv("REEL_LANGUAGE", "mixed").strip().lower()
+    language_code = "en-IN" if language == "english" else "hi-IN"
+    payload = {
+        "text": text,
+        "model": os.getenv("SARVAM_TTS_MODEL", "bulbul:v4-flash"),
+        "speaker": os.getenv("SARVAM_TTS_SPEAKER", "shubh_enhi_ads"),
+        "language_code": language_code,
+        "output_audio_codec": "mp3",
+        "pace": float(os.getenv("SARVAM_TTS_PACE", "1.0")),
+        "temperature": float(os.getenv("SARVAM_TTS_TEMPERATURE", "0.7")),
+        "enable_preprocessing": True,
+    }
+    response = requests.post(
+        "https://api.sarvam.ai/text-to-speech",
+        headers={"api-subscription-key": api_key, "Content-Type": "application/json"},
+        json=payload,
+        timeout=TIMEOUT,
+    )
+    response.raise_for_status()
+    audio_items = response.json().get("audios", [])
+    if not isinstance(audio_items, list) or not audio_items or not isinstance(audio_items[0], str):
+        raise RuntimeError("Sarvam TTS returned no audio")
+    try:
+        audio_bytes = base64.b64decode(audio_items[0], validate=True)
+    except (ValueError, TypeError) as exc:
+        raise RuntimeError("Sarvam TTS returned invalid base64 audio") from exc
+    if not audio_bytes:
+        raise RuntimeError("Sarvam TTS returned empty audio")
+    Path(output_path).write_bytes(audio_bytes)
+
+
+def generate_scene_audio(text, output_path):
+    """Use Sarvam when configured; retain Edge TTS as the no-key fallback."""
+    provider = os.getenv("REEL_TTS_PROVIDER", "auto").strip().lower()
+    use_sarvam = provider == "sarvam" or (provider == "auto" and bool(os.getenv("SARVAM_API_KEY", "").strip()))
+    if provider not in {"auto", "sarvam", "edge"}:
+        raise ValueError("REEL_TTS_PROVIDER must be auto, sarvam, or edge")
+    if use_sarvam:
+        generate_sarvam_audio(text, output_path)
+        return "sarvam"
+    asyncio.run(edge_tts.Communicate(text, voice_for_text(text)).save(str(output_path)))
+    return "edge"
 
 
 def scene_frame_timings(durations, fps=30):
@@ -544,7 +606,7 @@ def make_reel(topic):
     language_instruction = {
         "english": "Write all three spoken scenes in natural, conversational English.",
         "hindi": "Write all three spoken scenes in natural, conversational Hindi using Devanagari script.",
-        "mixed": "Write naturally for an Indian and global audience. Use a balanced mix of conversational English and Hindi; Hindi lines must use Devanagari script.",
+        "mixed": "Write naturally for an Indian audience in conversational Hinglish. Write every Hindi word in Devanagari and every English word in Latin script; never write Hindi words in Roman script. Mix both languages naturally within a sentence where appropriate.",
     }.get(language, "Write naturally in a balanced mix of conversational English and Hindi; use Devanagari for Hindi.")
     raw = ask_ai(
         "Create an original short, factual explainer for an Instagram Reel about the topic below. "
@@ -567,7 +629,7 @@ def make_reel(topic):
     concat_lines = []
     for index, scene in enumerate(scenes, start=1):
         scene_audio = public / f"voice_scene_{index}.mp3"
-        asyncio.run(edge_tts.Communicate(scene, voice_for_text(scene)).save(str(scene_audio)))
+        generate_scene_audio(scene, scene_audio)
         probe = subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration",
              "-of", "default=noprint_wrappers=1:nokey=1", str(scene_audio)],

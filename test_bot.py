@@ -1,4 +1,5 @@
 import argparse
+import base64
 import asyncio
 import contextlib
 import io
@@ -252,6 +253,34 @@ class BotTests(unittest.TestCase):
     def test_voice_selection_uses_english_for_latin_script(self):
         with patch.dict("os.environ", {"REEL_VOICE_EN": "en-US-AriaNeural"}, clear=True):
             self.assertEqual(bot.voice_for_text("A clear English sentence"), "en-US-AriaNeural")
+
+    def test_descriptive_voice_setting_falls_back_to_default(self):
+        with patch.dict("os.environ", {
+            "REEL_VOICE_EN": "Edge TTS voice for Latin-script scenes (default: en-US-AriaNeural)"
+        }, clear=True):
+            self.assertEqual(bot.voice_for_text("A clear English sentence"), "en-US-AriaNeural")
+
+    def test_sarvam_tts_sends_hinglish_payload_and_decodes_audio(self):
+        audio = base64.b64encode(b"fake-mp3-audio").decode("ascii")
+        response = Mock()
+        response.json.return_value = {"audios": [audio]}
+        with tempfile.TemporaryDirectory() as directory, patch.dict("os.environ", {
+            "SARVAM_API_KEY": "test-key",
+            "REEL_LANGUAGE": "mixed",
+        }, clear=True), patch("bot.requests.post", return_value=response) as post:
+            output = Path(directory) / "scene.mp3"
+            bot.generate_sarvam_audio("आज AI आपके काम करने का तरीका बदल रहा है।", output)
+            self.assertEqual(output.read_bytes(), b"fake-mp3-audio")
+        kwargs = post.call_args.kwargs
+        self.assertEqual(kwargs["headers"]["api-subscription-key"], "test-key")
+        self.assertEqual(kwargs["json"]["model"], "bulbul:v4-flash")
+        self.assertEqual(kwargs["json"]["speaker"], "shubh_enhi_ads")
+        self.assertEqual(kwargs["json"]["language_code"], "hi-IN")
+        self.assertEqual(kwargs["json"]["output_audio_codec"], "mp3")
+
+    def test_sarvam_tts_requires_api_key(self):
+        with patch.dict("os.environ", {}, clear=True), self.assertRaisesRegex(RuntimeError, "SARVAM_API_KEY"):
+            bot.generate_sarvam_audio("नमस्ते", "unused.mp3")
 
     def test_scene_frame_timings_are_contiguous_and_rounded_up(self):
         self.assertEqual(bot.scene_frame_timings([1.0, 1.01, 0.5]), [

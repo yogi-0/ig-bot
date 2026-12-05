@@ -21,12 +21,34 @@ An Instagram bot that creates content, publishes posts and Reels, and replies to
 
 ## Reel language and voice settings
 
-Reel scripts can be generated in English, Hindi, or a mixed style. Set the following
-repository Actions variables (Settings → Secrets and variables → Actions → Variables):
+Reel scripts can be generated in English, Hindi, or conversational Hinglish. For Hinglish,
+Hindi words are written in Devanagari and English terms in Latin script so the speech model
+can pronounce both naturally.
 
-- `REEL_LANGUAGE`: `mixed` (default), `english`, or `hindi`.
-- `REEL_VOICE_EN`: Edge TTS voice for Latin-script scenes (default: `en-US-AriaNeural`).
-- `REEL_VOICE_HI`: Edge TTS voice for Devanagari scenes (default: `hi-IN-SwaraNeural`).
+### Sarvam AI (recommended for Hinglish)
+
+The bot supports Sarvam Bulbul v4 Flash. It uses code-mixed Hindi/English synthesis and
+keeps Edge TTS as a fallback when no Sarvam key is configured.
+
+1. Create an API key in the [Sarvam dashboard](https://dashboard.sarvam.ai/) and save it in
+   GitHub Actions **Secrets** as `SARVAM_API_KEY` (never as a repository variable).
+2. Set the following repository Actions variables (Settings → Secrets and variables → Actions → Variables):
+   - `REEL_TTS_PROVIDER`: `auto` (default), `sarvam`, or `edge`. `auto` uses Sarvam when the key exists.
+   - `SARVAM_TTS_MODEL`: defaults to `bulbul:v4-flash`.
+   - `SARVAM_TTS_SPEAKER`: defaults to `shubh_enhi_ads`, a code-mixed English/Hindi persona. You can audition other `enhi` personas in Sarvam's voice catalog.
+   - `SARVAM_TTS_PACE`: defaults to `1.0`.
+   - `SARVAM_TTS_TEMPERATURE`: defaults to `0.7`.
+   - `REEL_LANGUAGE`: `mixed` (default), `english`, or `hindi`.
+
+Sarvam currently lists Bulbul v4 Flash at ₹2 per 1,000 characters on pay-as-you-go pricing;
+check your dashboard for available starter credits and current account rates. API usage is
+not guaranteed to remain free. See [Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing).
+
+### Edge TTS fallback
+
+If Sarvam is not configured, Edge TTS remains available with these optional variables:
+- `REEL_VOICE_EN`: default `en-US-AriaNeural`.
+- `REEL_VOICE_HI`: default `hi-IN-SwaraNeural`.
 
 Each spoken scene is synthesized separately. The renderer uses measured scene durations
 to switch the on-screen caption in sync with its voiceover. Use the manual `preview`
@@ -38,3 +60,4 @@ The `preview` mode only generates a Reel artifact and never publishes. After rev
 that artifact, start a separate manual workflow run using `image` or `reel` and type
 exactly `APPROVE` into the `publish_approval` input. Publishing is blocked if that
 confirmation is absent. Do not put access tokens or API keys in workflow inputs.
+
