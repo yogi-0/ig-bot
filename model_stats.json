@@ -1,7 +1,7 @@
 {
   "tasks": {
     "reel_script": {
-      "calls": 9,
+      "calls": 10,
       "models": {
         "gemini/gemini-4-hydrogen": {
           "successes": 0,
@@ -126,7 +126,7 @@
           "last_error": "timeout"
         },
         "gemini/gemini-3.1-flash-lite": {
-          "successes": 2,
+          "successes": 3,
           "failures": 0,
           "recent": [
             {
@@ -138,9 +138,26 @@
               "ok": true,
               "seconds": 1.641,
               "generation_seconds": 1.641
+            },
+            {
+              "ok": true,
+              "seconds": 1.753,
+              "generation_seconds": 1.753
             }
           ],
           "last_error": ""
+        },
+        "gemini/gemini-3.5-flash-lite": {
+          "successes": 0,
+          "failures": 1,
+          "recent": [
+            {
+              "ok": false,
+              "seconds": 1.223,
+              "generation_seconds": 1.223
+            }
+          ],
+          "last_error": "JSONDecodeError"
         }
       }
     },
@@ -174,7 +191,7 @@
       }
     },
     "reel_storyboard": {
-      "calls": 3,
+      "calls": 4,
       "models": {
         "gemini/gemma-4-26b-a4b-it": {
           "successes": 1,
@@ -218,7 +235,7 @@
           "last_error": "JSONDecodeError"
         },
         "gemini/gemini-3.1-flash-lite-preview": {
-          "successes": 2,
+          "successes": 3,
           "failures": 0,
           "recent": [
             {
@@ -230,6 +247,11 @@
               "ok": true,
               "seconds": 5.569,
               "generation_seconds": 5.569
+            },
+            {
+              "ok": true,
+              "seconds": 1.1,
+              "generation_seconds": 1.1
             }
           ],
           "last_error": ""
