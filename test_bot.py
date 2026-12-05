@@ -282,6 +282,44 @@ class BotTests(unittest.TestCase):
         with patch.dict("os.environ", {}, clear=True), self.assertRaisesRegex(RuntimeError, "SARVAM_API_KEY"):
             bot.generate_sarvam_audio("नमस्ते", "unused.mp3")
 
+    def test_parse_reel_visuals_requires_three_useful_prompts(self):
+        prompts = ["A detailed visual scene description with subject and lighting." for _ in range(3)]
+        self.assertEqual(bot.parse_reel_visuals(json.dumps({"visuals": prompts})), prompts)
+        for invalid in (
+            {"visuals": prompts[:2]},
+            {"visuals": ["too short", prompts[1], prompts[2]]},
+            {"visuals": "not a list"},
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                bot.parse_reel_visuals(json.dumps(invalid))
+
+    def test_generate_reel_visual_saves_portrait_image_and_checks_billing_guard(self):
+        image_buffer = io.BytesIO()
+        bot.Image.new("RGB", (640, 640), "navy").save(image_buffer, format="PNG")
+        generated = Mock()
+        generated.json.return_value = {"data": [{"url": "https://gen.pollinations.ai/generated.jpg"}]}
+        downloaded = Mock()
+        downloaded.content = image_buffer.getvalue()
+        with tempfile.TemporaryDirectory() as directory, patch.dict("os.environ", {
+            "FREE_TIER_CONFIRMED": "1", "POLLINATIONSKEY": "test-key",
+        }, clear=True), patch.object(bot.requests, "post", return_value=generated) as post, patch.object(
+            bot.requests, "get", return_value=downloaded
+        ):
+            target = Path(directory) / "scene.jpg"
+            bot.generate_reel_visual("A luminous neural network connecting people", target, 1)
+            with bot.Image.open(target) as result:
+                self.assertEqual(result.size, (720, 1280))
+        self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], "Bearer test-key")
+        self.assertIn("No text", post.call_args.kwargs["json"]["prompt"])
+
+    def test_generate_reel_visual_requires_billing_confirmation(self):
+        with patch.dict("os.environ", {"POLLINATIONSKEY": "test-key"}, clear=True), patch.object(
+            bot.requests, "post"
+        ) as post:
+            with self.assertRaisesRegex(RuntimeError, "FREE_TIER_CONFIRMED"):
+                bot.generate_reel_visual("A scene", "unused.jpg", 1)
+            post.assert_not_called()
+
     def test_scene_frame_timings_are_contiguous_and_rounded_up(self):
         self.assertEqual(bot.scene_frame_timings([1.0, 1.01, 0.5]), [
             {"startFrame": 0, "endFrame": 30},
