@@ -525,7 +525,7 @@ def discover_viral_content(per_hashtag=10):
     output_dir = ROOT / "discovery"
     output_dir.mkdir(exist_ok=True)
     (output_dir / "viral_discovery.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     (output_dir / "viral_discovery.md").write_text(
