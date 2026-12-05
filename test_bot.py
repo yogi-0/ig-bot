@@ -299,6 +299,7 @@ class BotTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, patch.dict("os.environ", {
             "SARVAM_API_KEY": "test-key",
             "REEL_LANGUAGE": "mixed",
+            "SARVAM_TTS_SPEAKER": "ishita_enhi_stories",
         }, clear=True), patch("bot.requests.post", return_value=response) as post:
             output = Path(directory) / "scene.mp3"
             bot.generate_sarvam_audio("आज AI आपके काम करने का तरीका बदल रहा है।", output)
@@ -306,7 +307,8 @@ class BotTests(unittest.TestCase):
         kwargs = post.call_args.kwargs
         self.assertEqual(kwargs["headers"]["api-subscription-key"], "test-key")
         self.assertEqual(kwargs["json"]["model"], "bulbul:v4-flash")
-        self.assertEqual(kwargs["json"]["speaker"], "shubh_enhi_ads")
+        self.assertEqual(kwargs["json"]["speaker"], "ishita_enhi_companion")
+        self.assertTrue(kwargs["json"]["enable_preprocessing"])
         self.assertEqual(kwargs["json"]["language_code"], "hi-IN")
         self.assertEqual(kwargs["json"]["output_audio_codec"], "mp3")
 
