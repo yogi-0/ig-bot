@@ -23,6 +23,7 @@ on:
         required: true
         options:
           - suggest
+          - discover
           - models
           - catalog
           - preview
@@ -90,6 +91,7 @@ jobs:
           AUTO_MODEL_DISCOVERY: ${{ vars.AUTO_MODEL_DISCOVERY }}
           REFRESH_MODEL_CACHE: ${{ inputs.refresh_model_cache && '1' || '0' }}
           REEL_LANGUAGE: ${{ vars.REEL_LANGUAGE || 'mixed' }}
+          VIRAL_HASHTAGS: ${{ vars.VIRAL_HASHTAGS || 'reels,aitools,artificialintelligence,technology,psychology,science,history,business,productivity' }}
           REEL_VOICE_EN: ${{ vars.REEL_VOICE_EN || 'en-US-AriaNeural' }}
           REEL_VOICE_HI: ${{ vars.REEL_VOICE_HI || 'hi-IN-SwaraNeural' }}
           REEL_TTS_PROVIDER: ${{ vars.REEL_TTS_PROVIDER || 'auto' }}
@@ -112,6 +114,15 @@ jobs:
           IGACCESSTOKEN: ${{ secrets.IGACCESSTOKEN }}
           IGUSERID: ${{ secrets.IGUSERID }}
         run: python bot.py --mode "$CONTENT_MODE" --topic "$CONTENT_TOPIC" --posts "$COMMENT_POST_COUNT"
+      - name: Save viral discovery report
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'discover'
+        uses: actions/upload-artifact@v4
+        with:
+          name: viral-discovery-report
+          path: |
+            discovery/viral_discovery.md
+            discovery/viral_discovery.json
+          if-no-files-found: error
       - name: Save Reel preview
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
         uses: actions/upload-artifact@v4
