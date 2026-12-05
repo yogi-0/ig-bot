@@ -43,6 +43,11 @@ on:
         required: false
         type: boolean
         default: false
+      publish_approval:
+        description: "After reviewing a preview, type APPROVE to allow publishing"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -78,10 +83,14 @@ jobs:
         env:
           CONTENT_MODE: ${{ inputs.mode }}
           CONTENT_TOPIC: ${{ inputs.topic }}
+          IG_PUBLISH_APPROVAL: ${{ inputs.publish_approval }}
           COMMENT_POST_COUNT: ${{ inputs.post_count }}
           FREE_TIER_CONFIRMED: ${{ vars.FREE_TIER_CONFIRMED }}
           AUTO_MODEL_DISCOVERY: ${{ vars.AUTO_MODEL_DISCOVERY }}
           REFRESH_MODEL_CACHE: ${{ inputs.refresh_model_cache && '1' || '0' }}
+          REEL_LANGUAGE: ${{ vars.REEL_LANGUAGE || 'mixed' }}
+          REEL_VOICE_EN: ${{ vars.REEL_VOICE_EN || 'en-US-AriaNeural' }}
+          REEL_VOICE_HI: ${{ vars.REEL_VOICE_HI || 'hi-IN-SwaraNeural' }}
           GEMINI_MODELS: ${{ vars.GEMINI_MODELS || 'gemini-4-hydrogen' }}
           GROQ_MODELS: ${{ vars.GROQ_MODELS || 'llama-3.3-70b-versatile,llama-3.1-8b-instant' }}
           NVIDIA_MODELS: ${{ vars.NVIDIA_MODELS || 'google/gemma-3-4b-it' }}
