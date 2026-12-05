@@ -1000,7 +1000,7 @@ def main():
         print_model_stats()
         return
     if args.mode == "discover":
-        discover_viral_content(args.posts)
+        discover_viral_content(max(10, args.posts))
         return
     if args.mode == "suggest":
         for title in news_topics():
