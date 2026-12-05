@@ -6,7 +6,8 @@ An Instagram bot that creates content, publishes posts and Reels, and replies to
 
 - Generates image posts and captions using AI.
 - Creates faceless explainer Reels with animations and voiceovers.
-- Suggests topics from Google News.
+- Suggests topics from Google News and discovers mixed-niche trend signals through permitted sources.
+- Produces a viral-content research report from official Instagram hashtag metadata, news RSS, and manually submitted Reel links.
 - Replies to comments on your five most recent posts.
 - Uses Gemini, Groq, and NVIDIA models with fallback and task-specific performance tracking.
 - Lists available provider models without automatically enabling them.
@@ -14,10 +15,43 @@ An Instagram bot that creates content, publishes posts and Reels, and replies to
 
 ## Limitations
 
-- It does not find viral Instagram posts or comment on other accounts’ posts.
+- Instagram discovery depends on Meta API access, account eligibility, permissions, and hashtag availability. It ranks available interaction signals, not true reach or view-based virality.
 - Reels use three scene-specific AI-generated illustrations with cinematic camera motion, animated captions, and transitions; they are not full AI-generated video clips.
 - AI provider usage can incur charges; configure spending limits.
 - Publishing is limited to one post per UTC day.
+
+## Viral-content discovery (hybrid)
+
+Run the **discover** mode from GitHub Actions to create a trend-research report. It combines:
+
+- **Official Instagram Graph API:** hashtag search and top-media metadata for the hashtags in `VIRAL_HASHTAGS`. The account must meet Meta's professional-account and API permission requirements. Meta controls which hashtags and media are available.
+- **News RSS:** current topic headlines from Google News.
+- **Manual references:** optional Instagram Reel/post links and notes in `trend_sources.json`. These links are stored as references only; the bot does not fetch their pages or download media.
+
+The report is uploaded as the `viral-discovery-report` workflow artifact and contains source links, available public interaction counts, a weighted interaction signal, short caption excerpts, and source errors. The interaction signal is not a measure of views, reach, or guaranteed virality.
+
+### Configure
+
+1. Ensure the existing `IGUSERID` and `IGACCESSTOKEN` secrets are configured for a Meta-approved Instagram professional account with the required hashtag-search permissions.
+2. Optionally set the `VIRAL_HASHTAGS` Actions variable as a comma-separated list. The default mixed set is `reels,aitools,artificialintelligence,technology,psychology,science,history,business,productivity`.
+3. Optionally create `trend_sources.json` in the repository using this structure:
+
+```json
+[
+  {
+    "url": "https://www.instagram.com/reel/REPLACE_WITH_ID/",
+    "title": "Why this Reel is interesting",
+    "caption": "Optional short excerpt you are permitted to provide",
+    "notes": "What to study: opening hook, pacing, or audience question"
+  }
+]
+```
+
+4. In **Actions → Instagram bot → Run workflow**, select `discover`. Download the `viral-discovery-report` artifact to review the results.
+
+### Originality and safety
+
+Discovery is research, not reposting. The bot does not scrape Instagram webpages, bypass login or rate limits, download other creators' Reels, or reuse their audio, scripts, captions, or visuals. Use broad topic signals and storytelling lessons to create a new script with original wording, examples, and generated visuals. Any future Reel still follows the existing preview and explicit `APPROVE` publishing gate.
 
 ## Reel language and voice settings
 
