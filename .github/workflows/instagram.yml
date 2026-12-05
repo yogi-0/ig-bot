@@ -94,7 +94,7 @@ jobs:
           REEL_VOICE_HI: ${{ vars.REEL_VOICE_HI || 'hi-IN-SwaraNeural' }}
           REEL_TTS_PROVIDER: ${{ vars.REEL_TTS_PROVIDER || 'auto' }}
           SARVAM_TTS_MODEL: ${{ vars.SARVAM_TTS_MODEL || 'bulbul:v4-flash' }}
-          SARVAM_TTS_SPEAKER: ${{ vars.SARVAM_TTS_SPEAKER || 'shubh_enhi_ads' }}
+          SARVAM_TTS_SPEAKER: ${{ vars.SARVAM_TTS_SPEAKER || 'ishita_enhi_companion' }}
           SARVAM_TTS_PACE: ${{ vars.SARVAM_TTS_PACE || '1.0' }}
           SARVAM_TTS_TEMPERATURE: ${{ vars.SARVAM_TTS_TEMPERATURE || '0.7' }}
           GEMINI_MODELS: ${{ vars.GEMINI_MODELS || 'gemini-4-hydrogen' }}
