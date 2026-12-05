@@ -310,7 +310,7 @@ class BotTests(unittest.TestCase):
             with bot.Image.open(target) as result:
                 self.assertEqual(result.size, (720, 1280))
         self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], "Bearer test-key")
-        self.assertIn("No text", post.call_args.kwargs["json"]["prompt"])
+        self.assertIn("Do not include any words", post.call_args.kwargs["json"]["prompt"])
 
     def test_generate_reel_visual_requires_billing_confirmation(self):
         with patch.dict("os.environ", {"POLLINATIONSKEY": "test-key"}, clear=True), patch.object(
