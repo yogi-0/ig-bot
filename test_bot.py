@@ -96,7 +96,7 @@ class BotTests(unittest.TestCase):
         rendered = viral_discovery.render_markdown(report)
         self.assertIn("New science discovery", rendered)
         self.assertIn("https://news.example/story", rendered)
-        self.assertIn("Do not download or repost", rendered)
+        self.assertIn("does not download or repost source media", rendered)
         self.assertEqual(report["niche"], "mixed")
 
 
