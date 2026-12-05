@@ -172,6 +172,8 @@ async def call_model(session, provider, model, key, prompt, probe=False):
                 raise ModelRequestError(f"HTTP {response.status}")
             try:
                 body = await response.text()
+                if not isinstance(body, str):
+                    raise ModelRequestError("provider response body is not text")
                 data = json.loads(body)
             except (json.JSONDecodeError, UnicodeDecodeError) as exc:
                 raise ModelRequestError(
