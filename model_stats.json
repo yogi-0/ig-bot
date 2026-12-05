@@ -1,7 +1,7 @@
 {
   "tasks": {
     "reel_script": {
-      "calls": 10,
+      "calls": 11,
       "models": {
         "gemini/gemini-4-hydrogen": {
           "successes": 0,
@@ -84,7 +84,7 @@
           "last_error": "JSONDecodeError"
         },
         "gemini/gemini-3.1-flash-lite-preview": {
-          "successes": 6,
+          "successes": 7,
           "failures": 1,
           "recent": [
             {
@@ -121,13 +121,18 @@
               "ok": false,
               "seconds": 90.062,
               "generation_seconds": 90.062
+            },
+            {
+              "ok": true,
+              "seconds": 7.382,
+              "generation_seconds": 7.382
             }
           ],
-          "last_error": "timeout"
+          "last_error": ""
         },
         "gemini/gemini-3.1-flash-lite": {
           "successes": 3,
-          "failures": 0,
+          "failures": 1,
           "recent": [
             {
               "ok": true,
@@ -143,9 +148,14 @@
               "ok": true,
               "seconds": 1.753,
               "generation_seconds": 1.753
+            },
+            {
+              "ok": false,
+              "seconds": 1.844,
+              "generation_seconds": 1.844
             }
           ],
-          "last_error": ""
+          "last_error": "HTTP 503"
         },
         "gemini/gemini-3.5-flash-lite": {
           "successes": 0,
@@ -191,7 +201,7 @@
       }
     },
     "reel_storyboard": {
-      "calls": 4,
+      "calls": 5,
       "models": {
         "gemini/gemma-4-26b-a4b-it": {
           "successes": 1,
@@ -235,7 +245,7 @@
           "last_error": "JSONDecodeError"
         },
         "gemini/gemini-3.1-flash-lite-preview": {
-          "successes": 3,
+          "successes": 4,
           "failures": 0,
           "recent": [
             {
@@ -252,6 +262,11 @@
               "ok": true,
               "seconds": 1.1,
               "generation_seconds": 1.1
+            },
+            {
+              "ok": true,
+              "seconds": 2.011,
+              "generation_seconds": 2.011
             }
           ],
           "last_error": ""
