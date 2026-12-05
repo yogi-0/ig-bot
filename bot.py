@@ -532,7 +532,7 @@ def configured_edge_voice(env_name, default):
 
 def voice_for_text(text):
     """Choose a free Edge TTS voice based on the script's dominant writing system."""
-    hindi_chars = sum("\\u0900" <= char <= "\\u097f" for char in text)
+    hindi_chars = sum(0x0900 <= ord(char) <= 0x097F for char in text)
     latin_chars = sum(char.isascii() and char.isalpha() for char in text)
     if hindi_chars > latin_chars:
         return configured_edge_voice("REEL_VOICE_HI", "hi-IN-SwaraNeural")
