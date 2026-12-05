@@ -630,7 +630,16 @@ def generate_sarvam_audio(text, output_path):
         json=payload,
         timeout=TIMEOUT,
     )
-    response.raise_for_status()
+    if not response.ok:
+        try:
+            error_body = response.json()
+            details = error_body.get("error", error_body) if isinstance(error_body, dict) else error_body
+            details = json.dumps(details, ensure_ascii=False)
+        except (ValueError, TypeError):
+            details = response.text
+        raise RuntimeError(
+            f"Sarvam TTS request failed (HTTP {response.status}): {str(details)[:1200]}"
+        )
     audio_items = response.json().get("audios", [])
     if not isinstance(audio_items, list) or not audio_items or not isinstance(audio_items[0], str):
         raise RuntimeError("Sarvam TTS returned no audio")
