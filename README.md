@@ -18,3 +18,16 @@ An Instagram bot that creates content, publishes posts and Reels, and replies to
 - Reels use animated templates, not cinematic AI-generated video.
 - AI provider usage can incur charges; configure spending limits.
 - Publishing is limited to one post per UTC day.
+
+## Reel language and voice settings
+
+Reel scripts can be generated in English, Hindi, or a mixed style. Set the following
+repository Actions variables (Settings → Secrets and variables → Actions → Variables):
+
+- `REEL_LANGUAGE`: `mixed` (default), `english`, or `hindi`.
+- `REEL_VOICE_EN`: Edge TTS voice for Latin-script scenes (default: `en-US-AriaNeural`).
+- `REEL_VOICE_HI`: Edge TTS voice for Devanagari scenes (default: `hi-IN-SwaraNeural`).
+
+Each spoken scene is synthesized separately. The renderer uses measured scene durations
+to switch the on-screen caption in sync with its voiceover. Use the manual `preview`
+mode first; it creates an artifact and does not publish to Instagram.
