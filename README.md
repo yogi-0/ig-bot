@@ -31,3 +31,10 @@ repository Actions variables (Settings → Secrets and variables → Actions →
 Each spoken scene is synthesized separately. The renderer uses measured scene durations
 to switch the on-screen caption in sync with its voiceover. Use the manual `preview`
 mode first; it creates an artifact and does not publish to Instagram.
+
+## Manual publishing approval
+
+The `preview` mode only generates a Reel artifact and never publishes. After reviewing
+that artifact, start a separate manual workflow run using `image` or `reel` and type
+exactly `APPROVE` into the `publish_approval` input. Publishing is blocked if that
+confirmation is absent. Do not put access tokens or API keys in workflow inputs.
