@@ -28,6 +28,8 @@ repository Actions variables (Settings → Secrets and variables → Actions →
 - `REEL_VOICE_EN`: Edge TTS voice for Latin-script scenes (default: `en-US-AriaNeural`).
 - `REEL_VOICE_HI`: Edge TTS voice for Devanagari scenes (default: `hi-IN-SwaraNeural`).
 
+Set these variables to the voice IDs only (for example, `en-US-AriaNeural`), not the descriptive text from this table. If a non-ID value is supplied, the bot warns and falls back to the default voice.
+
 Each spoken scene is synthesized separately. The renderer uses measured scene durations
 to switch the on-screen caption in sync with its voiceover. Use the manual `preview`
 mode first; it creates an artifact and does not publish to Instagram.
