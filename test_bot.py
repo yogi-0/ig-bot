@@ -31,6 +31,17 @@ class BotTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
+    def test_reel_script_prompt_uses_curiosity_loop_and_factual_counterpoint(self):
+        prompt = bot.reel_script_prompt("Why people misunderstand sleep", "mixed")
+        self.assertIn("SCENE 1 — HOOK", prompt)
+        self.assertIn("SCENE 2 — TENSION", prompt)
+        self.assertIn("SCENE 3 — PAYOFF", prompt)
+        self.assertIn("three distinct hook approaches", prompt)
+        self.assertIn("never write Hindi words in Roman script", prompt)
+        self.assertIn("fake controversy", prompt)
+        self.assertIn("nuance, exception", prompt)
+        self.assertIn("Why people misunderstand sleep", prompt)
+
     def test_gemini_catalog_follows_pages_and_reports_methods(self):
         pages = [
             {"models": [{"name": "models/first", "supportedGenerationMethods": ["generateContent"]}],
