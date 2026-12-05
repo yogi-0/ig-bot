@@ -235,9 +235,9 @@ class BotTests(unittest.TestCase):
         self.assertIn("probe_date", saved)
 
     def test_gemini_null_text_is_a_model_failure(self):
-        response = Mock(status=200, json=AsyncMock(return_value={
+        response = Mock(status=200, text=AsyncMock(return_value=json.dumps({
             "candidates": [{"content": {"parts": [{"text": None}]}}]
-        }))
+        })))
         context = MagicMock()
         context.__aenter__ = AsyncMock(return_value=response)
         context.__aexit__ = AsyncMock(return_value=False)
