@@ -246,6 +246,38 @@ class BotTests(unittest.TestCase):
         with self.assertRaisesRegex(bot.ModelRequestError, "response content is not text"):
             asyncio.run(bot.call_model(session, "gemini", "model", "key", "prompt"))
 
+    def test_provider_non_json_http_body_is_a_recoverable_model_failure(self):
+        response = Mock(status=200, text=AsyncMock(return_value="<html>temporarily unavailable</html>"))
+        context = MagicMock()
+        context.__aenter__ = AsyncMock(return_value=response)
+        context.__aexit__ = AsyncMock(return_value=False)
+        session = Mock()
+        session.post.return_value = context
+        with self.assertRaisesRegex(bot.ModelRequestError, "invalid JSON response"):
+            asyncio.run(bot.call_model(session, "groq", "model", "key", "prompt"))
+
+    def test_invalid_storyboard_response_falls_back_to_next_provider(self):
+        valid = json.dumps({"visuals": [
+            "A detailed cinematic scene showing a glowing city and connected neural networks.",
+            "A detailed cinematic scene showing a person navigating a complex information maze.",
+            "A detailed cinematic scene showing a clear path emerging from a field of ideas.",
+        ]})
+
+        async def fake_call(session, provider, model, key, prompt, probe=False):
+            if probe:
+                return "OK"
+            return "not JSON" if provider == "gemini" else valid
+
+        with patch.dict("os.environ", {
+            "FREE_TIER_CONFIRMED": "1", "GEMINIAPIKEY": "key", "GROQAPIKEY": "key"
+        }, clear=True), patch.object(
+            bot, "call_model", new_callable=AsyncMock, side_effect=fake_call
+        ):
+            self.assertEqual(bot.ask_ai("storyboard", "reel_storyboard"), valid)
+        stats = bot.load_model_stats()["tasks"]["reel_storyboard"]["models"]
+        self.assertEqual(stats["gemini/gemini-4-hydrogen"]["failures"], 1)
+        self.assertEqual(stats["groq/llama-3.3-70b-versatile"]["successes"], 1)
+
     def test_voice_selection_prefers_hindi_for_devanagari(self):
         with patch.dict("os.environ", {"REEL_VOICE_HI": "hi-IN-SwaraNeural"}, clear=True):
             self.assertEqual(bot.voice_for_text("यह एक हिन्दी वाक्य है"), "hi-IN-SwaraNeural")
