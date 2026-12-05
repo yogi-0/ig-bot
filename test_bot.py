@@ -15,6 +15,7 @@ from unittest.mock import AsyncMock, MagicMock, Mock, patch
 import requests
 
 import bot
+import viral_discovery
 
 
 class BotTests(unittest.TestCase):
@@ -41,6 +42,63 @@ class BotTests(unittest.TestCase):
         self.assertIn("fake controversy", prompt)
         self.assertIn("nuance, exception", prompt)
         self.assertIn("Why people misunderstand sleep", prompt)
+
+    def test_instagram_hashtag_discovery_uses_graph_api_metadata_only(self):
+        calls = []
+        def graph_get(path, params):
+            calls.append((path, params))
+            if path == "ig_hashtag_search":
+                return {"data": [{"id": "tag-123"}]}
+            return {"data": [{
+                "id": "media-1",
+                "caption": "A useful public caption",
+                "permalink": "https://www.instagram.com/reel/ABC123/",
+                "timestamp": "2026-12-05T10:00:00+00:00",
+                "like_count": 100,
+                "comments_count": 10,
+                "media_type": "VIDEO",
+            }]}
+        items, errors = viral_discovery.discover_instagram_hashtags(
+            graph_get, "ig-user", ["#technology"], per_hashtag=5
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(items[0]["url"], "https://www.instagram.com/reel/ABC123/")
+        self.assertEqual(items[0]["interaction_score"], 120)
+        self.assertEqual(calls[0][0], "ig_hashtag_search")
+        self.assertEqual(calls[1][0], "tag-123/top_media")
+        self.assertIn("permalink", calls[1][1]["fields"])
+
+    def test_instagram_discovery_records_api_errors_without_aborting(self):
+        def graph_get(path, params):
+            raise requests.HTTPError("permission denied")
+        items, errors = viral_discovery.discover_instagram_hashtags(
+            graph_get, "ig-user", ["technology"]
+        )
+        self.assertEqual(items, [])
+        self.assertEqual(errors, [{"hashtag": "technology", "error": "HTTPError"}])
+
+    def test_manual_references_accept_only_instagram_permalink_urls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trend_sources.json"
+            path.write_text(json.dumps([
+                {"url": "https://www.instagram.com/reel/ABC123/", "title": "Reference", "notes": "Hook structure"},
+                {"url": "https://example.com/reel/ABC123", "title": "External"},
+                {"url": "http://instagram.com/reel/ABC123/", "title": "Insecure"},
+            ]), encoding="utf-8")
+            items = viral_discovery.load_manual_references(path)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["title"], "Reference")
+
+    def test_news_rss_and_report_rendering(self):
+        xml = b"""<rss><channel><item><title>New science discovery</title><link>https://news.example/story</link><pubDate>Fri, 05 Dec 2026 10:00:00 GMT</pubDate></item></channel></rss>"""
+        news = viral_discovery.parse_news_rss(xml)
+        report = viral_discovery.build_discovery_report([], news, [], [])
+        rendered = viral_discovery.render_markdown(report)
+        self.assertIn("New science discovery", rendered)
+        self.assertIn("https://news.example/story", rendered)
+        self.assertIn("Do not download or repost", rendered)
+        self.assertEqual(report["niche"], "mixed")
+
 
     def test_gemini_catalog_follows_pages_and_reports_methods(self):
         pages = [
