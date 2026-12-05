@@ -170,7 +170,15 @@ async def call_model(session, provider, model, key, prompt, probe=False):
         async with session.post(url, headers=headers, json=payload) as response:
             if response.status >= 400:
                 raise ModelRequestError(f"HTTP {response.status}")
-            data = await response.json()
+            try:
+                body = await response.text()
+                data = json.loads(body)
+            except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+                raise ModelRequestError(
+                    f"invalid JSON response (HTTP {response.status})"
+                ) from exc
+            if not isinstance(data, dict):
+                raise ModelRequestError("provider returned a non-object JSON response")
             if provider == "gemini":
                 text = data["candidates"][0]["content"]["parts"][0]["text"]
             else:
@@ -224,6 +232,8 @@ async def ask_models(prompt, task, providers, stats, probe_before_generation=Tru
                 text = await call_model(session, provider, model, key, prompt)
                 if task == "reel_script":
                     parse_reel_script(text)
+                elif task == "reel_storyboard":
+                    parse_reel_visuals(text)
             except (TimeoutError, aiohttp.ClientError, ModelRequestError, KeyError, IndexError, TypeError, ValueError) as exc:
                 elapsed = time.monotonic() - generation_start
                 reason = "timeout" if isinstance(exc, TimeoutError) else (
