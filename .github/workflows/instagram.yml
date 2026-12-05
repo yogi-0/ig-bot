@@ -43,6 +43,11 @@ on:
         required: false
         type: boolean
         default: false
+      publish_approval:
+        description: "After reviewing a preview, type APPROVE to allow publishing"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -78,6 +83,7 @@ jobs:
         env:
           CONTENT_MODE: ${{ inputs.mode }}
           CONTENT_TOPIC: ${{ inputs.topic }}
+          IG_PUBLISH_APPROVAL: ${{ inputs.publish_approval }}
           COMMENT_POST_COUNT: ${{ inputs.post_count }}
           FREE_TIER_CONFIRMED: ${{ vars.FREE_TIER_CONFIRMED }}
           AUTO_MODEL_DISCOVERY: ${{ vars.AUTO_MODEL_DISCOVERY }}
