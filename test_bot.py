@@ -265,6 +265,14 @@ class BotTests(unittest.TestCase):
             with self.subTest(durations=durations), self.assertRaises(ValueError):
                 bot.scene_frame_timings(durations)
 
+    def test_publish_requires_explicit_approval(self):
+        state = {"last_post_date": "", "replied_comments": []}
+        with patch.dict("os.environ", {"IGUSERID": "123"}, clear=True):
+            with patch.object(bot, "graph") as graph:
+                with self.assertRaisesRegex(RuntimeError, "Publishing is blocked"):
+                    bot.publish(state, "image", "topic")
+                graph.assert_not_called()
+
     def test_preview_does_not_publish(self):
         with patch("sys.argv", ["bot.py", "--mode", "preview", "--topic", "test"]):
             with patch.object(bot, "make_reel", return_value=(Path("preview.mp4"), "caption")), patch.object(bot, "publish") as publish:
@@ -404,11 +412,11 @@ class BotTests(unittest.TestCase):
                 with patch.dict("os.environ", {"IGUSERID": "123"}, clear=True):
                     with patch.object(bot, "ask_ai", return_value="text"), patch.object(bot, "generate_image", return_value="https://example.com/image.jpg"), patch.object(bot, "wait_for_container"), patch.object(bot, "graph", side_effect=[{"id": "container"}, requests.Timeout()]):
                         with self.assertRaises(requests.Timeout):
-                            bot.publish(state, "image", "topic")
+                            bot.publish(state, "image", "topic", approval="APPROVE")
                     persisted = json.loads(bot.STATE_FILE.read_text(encoding="utf-8"))
                     self.assertEqual(persisted["pending_publish"]["container_id"], "container")
                     with self.assertRaisesRegex(RuntimeError, "uncertain outcome"):
-                        bot.publish(persisted, "image", "topic")
+                        bot.publish(persisted, "image", "topic", approval="APPROVE")
 
     def test_uncertain_reply_is_not_retried(self):
         state = {"last_post_date": "", "replied_comments": []}
