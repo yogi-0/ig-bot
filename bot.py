@@ -680,7 +680,7 @@ def make_reel(topic):
         "visual metaphor matching the corresponding spoken scene in order. Make the three frames "
         "feel like one coherent explainer, vary camera composition, and describe concrete objects, "
         "environments, lighting, and visual action. No text, lettering, logos, watermarks, or UI. "
-        "Do not repeat generic backgrounds.\\n"
+        "Do not repeat generic backgrounds.\n"
         f"Title: {title}\\nScenes: {json.dumps(scenes, ensure_ascii=False)}",
         task="reel_storyboard",
     )
