@@ -681,7 +681,7 @@ def make_reel(topic):
         "feel like one coherent explainer, vary camera composition, and describe concrete objects, "
         "environments, lighting, and visual action. No text, lettering, logos, watermarks, or UI. "
         "Do not repeat generic backgrounds.\n"
-        f"Title: {title}\\nScenes: {json.dumps(scenes, ensure_ascii=False)}",
+        f"Title: {title}\nScenes: {json.dumps(scenes, ensure_ascii=False)}",
         task="reel_storyboard",
     )
     visual_prompts = parse_reel_visuals(storyboard_raw)
