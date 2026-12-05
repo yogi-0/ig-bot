@@ -27,7 +27,7 @@ const Reel = ({title, scenes, sceneImages = [], sceneTimings = []}) => {
   const enterOpacity = interpolate(localFrame, [0, 10], [0, 1], {extrapolateRight: "clamp"});
 
   return (
-    <AbsoluteFill style={{backgroundColor: "#050914", color: "white", fontFamily: "Arial, sans-serif"}}>
+    <AbsoluteFill style={{backgroundColor: "#050914", color: "white", fontFamily: '"Noto Sans Devanagari", "Noto Sans", Arial, sans-serif'}}>
       <Audio src={staticFile("voice.mp3")} />
       {sceneImages[index] ? (
         <Img
