@@ -253,6 +253,12 @@ class BotTests(unittest.TestCase):
         with patch.dict("os.environ", {"REEL_VOICE_EN": "en-US-AriaNeural"}, clear=True):
             self.assertEqual(bot.voice_for_text("A clear English sentence"), "en-US-AriaNeural")
 
+    def test_descriptive_voice_setting_falls_back_to_default(self):
+        with patch.dict("os.environ", {
+            "REEL_VOICE_EN": "Edge TTS voice for Latin-script scenes (default: en-US-AriaNeural)"
+        }, clear=True):
+            self.assertEqual(bot.voice_for_text("A clear English sentence"), "en-US-AriaNeural")
+
     def test_scene_frame_timings_are_contiguous_and_rounded_up(self):
         self.assertEqual(bot.scene_frame_timings([1.0, 1.01, 0.5]), [
             {"startFrame": 0, "endFrame": 30},
