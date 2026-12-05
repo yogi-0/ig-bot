@@ -17,7 +17,7 @@ from urllib.parse import parse_qs, urlsplit
 import aiohttp
 import edge_tts
 import requests
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent
 STATE_FILE = ROOT / "state.json"
@@ -505,6 +505,61 @@ def generate_image(prompt):
     return upload.json()["url"]
 
 
+
+def parse_reel_visuals(raw):
+    """Validate three scene-specific visual prompts returned by the storyboard model."""
+    content = json.loads(raw)
+    visuals = content.get("visuals") if isinstance(content, dict) else None
+    if (
+        not isinstance(visuals, list) or len(visuals) != 3
+        or any(not isinstance(item, str) or not 30 <= len(item.strip()) <= 800 for item in visuals)
+    ):
+        raise ValueError("The AI returned an invalid visual storyboard; no video was rendered")
+    return [item.strip() for item in visuals]
+
+
+def generate_reel_visual(prompt, output_path, scene_number):
+    """Generate and locally save one portrait explainer visual using Pollinations."""
+    if os.getenv("FREE_TIER_CONFIRMED") != "1":
+        raise RuntimeError("Set FREE_TIER_CONFIRMED=1 only after setting provider billing limits to prevent charges")
+    key = os.getenv("POLLINATIONSKEY", "").strip()
+    if not key:
+        raise RuntimeError("POLLINATIONSKEY is required to generate scene visuals")
+    visual_prompt = (
+        "Create a premium, cinematic vertical 9:16 educational explainer-video frame. "
+        "Use sophisticated 3D illustration, realistic materials, dramatic studio lighting, "
+        "depth, rich but tasteful colors, a clear central subject, and a polished documentary look. "
+        "The image must visually explain this specific scene: " + prompt +
+        " Do not include any words, letters, captions, logos, watermarks, UI, or typography. "
+        "Compose the important subject centrally so it remains visible after a portrait crop."
+    )
+    response = requests.post(
+        "https://gen.pollinations.ai/v1/images/generations",
+        headers={"Authorization": f"Bearer {key}"},
+        json={"prompt": visual_prompt, "model": "tongyi-mai/z-image-turbo",
+              "size": "1024x1024", "response_format": "url"},
+        timeout=(10, 180),
+    )
+    response.raise_for_status()
+    image_url = response.json().get("data", [{}])[0].get("url")
+    parsed = urlsplit(image_url or "")
+    if parsed.scheme != "https" or not parsed.hostname or not (
+        parsed.hostname == "pollinations.ai" or parsed.hostname.endswith(".pollinations.ai")
+    ):
+        raise RuntimeError("Image provider returned an unexpected image URL")
+    image_response = requests.get(image_url, timeout=(10, 120))
+    image_response.raise_for_status()
+    try:
+        with Image.open(io.BytesIO(image_response.content)) as source:
+            if source.width * source.height > 25_000_000:
+                raise ValueError("Generated scene image is too large")
+            portrait = ImageOps.fit(source.convert("RGB"), (720, 1280), method=Image.Resampling.LANCZOS)
+            portrait.save(output_path, format="JPEG", quality=91, optimize=True)
+    except (OSError, ValueError) as exc:
+        raise RuntimeError(f"Could not process generated visual for scene {scene_number}") from exc
+    return Path(output_path)
+
+
 def parse_reel_script(raw):
     content = json.loads(raw)
     title = content["title"]
@@ -618,12 +673,29 @@ def make_reel(topic):
         task="reel_script",
     )
     title, scenes, caption = parse_reel_script(raw)
+    storyboard_raw = ask_ai(
+        "Create a visual storyboard for a premium vertical 9:16 educational explainer Reel. "
+        "Return JSON only with one key named visuals containing exactly three strings. "
+        "Each string must describe a distinct, scene-specific cinematic 3D illustration or clear "
+        "visual metaphor matching the corresponding spoken scene in order. Make the three frames "
+        "feel like one coherent explainer, vary camera composition, and describe concrete objects, "
+        "environments, lighting, and visual action. No text, lettering, logos, watermarks, or UI. "
+        "Do not repeat generic backgrounds.\\n"
+        f"Title: {title}\\nScenes: {json.dumps(scenes, ensure_ascii=False)}",
+        task="reel_storyboard",
+    )
+    visual_prompts = parse_reel_visuals(storyboard_raw)
 
     public = ROOT / "public"
     build = ROOT / "build"
     public.mkdir(exist_ok=True)
     build.mkdir(exist_ok=True)
     voice = public / "voice.mp3"
+    scene_images = []
+    for index, visual_prompt in enumerate(visual_prompts, start=1):
+        image_path = public / f"scene_{index}.jpg"
+        generate_reel_visual(visual_prompt, image_path, index)
+        scene_images.append(image_path.name)
     concat_file = build / "voice_concat.txt"
     durations = []
     concat_lines = []
@@ -653,8 +725,8 @@ def make_reel(topic):
     duration_frames = scene_timings[-1]["endFrame"] + 15
     props = build / "props.json"
     props.write_text(json.dumps({
-        "title": title, "scenes": scenes, "sceneTimings": scene_timings,
-        "durationFrames": max(90, duration_frames),
+        "title": title, "scenes": scenes, "sceneImages": scene_images,
+        "sceneTimings": scene_timings, "durationFrames": max(90, duration_frames),
     }), encoding="utf-8")
     video = build / "reel.mp4"
     if video.exists():
