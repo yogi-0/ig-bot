@@ -10,6 +10,8 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
+import requests
+
 MEDIA_FIELDS = "id,caption,media_type,permalink,timestamp,like_count,comments_count"
 DEFAULT_HASHTAGS = (
     "reels", "aitools", "artificialintelligence", "technology",
@@ -122,7 +124,7 @@ def discover_instagram_hashtags(graph_get, user_id, hashtags, per_hashtag=10):
                     "interaction_velocity_per_hour": velocity,
                     "media_type": media.get("media_type", ""),
                 })
-        except (KeyError, IndexError, TypeError, ValueError, RuntimeError, OSError) as exc:
+        except (KeyError, IndexError, TypeError, ValueError, RuntimeError, OSError, requests.RequestException) as exc:
             errors.append({"hashtag": str(raw_tag), "error": type(exc).__name__})
     candidates.sort(
         key=lambda item: (
