@@ -156,7 +156,7 @@ The separate **Cloud video provider benchmark** workflow also probes Agnes beyon
 
 This is an isolated benchmark. It does not change the production Reel generator, TTS provider, or publishing workflow. It does not auto-select Agnes models. Image-to-video reference consistency, synchronized audio-video, and standalone TTS are explicitly not treated as supported until their model-specific request schemas and actual outputs are verified.
 
-Configure the GitHub Actions secret `AGNES_API_KEY`. The optional `AGNES_BASE_URL` variable defaults to `https://apihub.agnes-ai.com`; the script adds `/v1` for OpenAI-compatible text and image calls. The video adapter uses the API root. Keep the paid Replicate checkbox disabled for Agnes-only testing. Confirm current model access, free quotas, and billing in the Agnes Platform console before running; public promotions and limits can change.
+Configure the GitHub Actions secret `AGNES_API_KEY`. The optional `AGNES_BASE_URL` variable defaults to `https://apihub.agnes-ai.com`; the script adds `/v1` for OpenAI-compatible text and image calls. The video adapter uses the API root. Both generation checkboxes default to off: enable `run_agnes_generation` only after confirming the selected models are free under your account, and leave `allow_paid_video_benchmark` unchecked for Agnes-only testing. Confirm current model access, free quotas, and billing in the Agnes Platform console before running; public promotions and limits can change.
 
 ## Cloud video provider benchmark
 
