@@ -20,11 +20,17 @@ import video_benchmark
 
 
 class VideoBenchmarkTests(unittest.TestCase):
-    @patch.dict("os.environ", {"AGNES_API_KEY": ""}, clear=False)
+    @patch.dict("os.environ", {"AGNES_API_KEY": "", "AGNES_BENCHMARK_ALLOW_GENERATION": "1"}, clear=False)
     def test_agnes_without_key_is_skipped_without_network_call(self):
         result = video_benchmark.run_agnes()
         self.assertEqual(result["status"], "skipped")
         self.assertIn("AGNES_API_KEY", result["reason"])
+
+    @patch.dict("os.environ", {"AGNES_API_KEY": "test-key", "AGNES_BENCHMARK_ALLOW_GENERATION": "0"}, clear=False)
+    def test_agnes_generation_requires_explicit_opt_in(self):
+        result = video_benchmark.run_agnes()
+        self.assertEqual(result["status"], "skipped")
+        self.assertIn("not explicitly enabled", result["reason"])
 
     @patch.dict("os.environ", {"REPLICATE_API_TOKEN": "", "VIDEO_BENCHMARK_ALLOW_PAID": "0"}, clear=False)
     def test_replicate_without_key_is_skipped(self):
