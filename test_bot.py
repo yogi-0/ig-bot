@@ -522,6 +522,43 @@ class BotTests(unittest.TestCase):
                 bot.generate_reel_visual("A scene", "unused.jpg", 1)
             post.assert_not_called()
 
+    def test_mix_background_music_uses_voice_ducking_and_replaces_video(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            video = root / "reel.mp4"
+            music = root / "background.mp3"
+            video.write_bytes(b"original-video")
+            music.write_bytes(b"music")
+            calls = []
+            def fake_run(command, **kwargs):
+                calls.append(command)
+                if command[0] == "ffprobe":
+                    return Mock(stdout="12.5\\n")
+                Path(command[-1]).write_bytes(b"mixed-video")
+                return Mock(stdout="", stderr="")
+            with patch("bot.subprocess.run", side_effect=fake_run):
+                result = bot.mix_background_music(video, music)
+            self.assertEqual(result, video)
+            self.assertEqual(video.read_bytes(), b"mixed-video")
+            self.assertEqual(len(calls), 2)
+            render_command = calls[1]
+            self.assertIn("-stream_loop", render_command)
+            graph = render_command[render_command.index("-filter_complex") + 1]
+            self.assertIn("sidechaincompress", graph)
+            self.assertIn("loudnorm", graph)
+            self.assertIn("afade=t=out:st=11.500:d=1", graph)
+            self.assertIn("-shortest", render_command)
+
+    def test_mix_background_music_skips_missing_optional_track(self):
+        with tempfile.TemporaryDirectory() as directory:
+            video = Path(directory) / "reel.mp4"
+            video.write_bytes(b"original-video")
+            with patch("bot.subprocess.run") as run:
+                result = bot.mix_background_music(video, Path(directory) / "missing.mp3")
+            self.assertEqual(result, video)
+            self.assertEqual(video.read_bytes(), b"original-video")
+            run.assert_not_called()
+
     def test_scene_frame_timings_are_contiguous_and_rounded_up(self):
         self.assertEqual(bot.scene_frame_timings([1.0, 1.01, 0.5]), [
             {"startFrame": 0, "endFrame": 30},
