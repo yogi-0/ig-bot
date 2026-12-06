@@ -364,7 +364,7 @@ def render_markdown(report):
             f"{index}. **{item['title']}** — {item.get('view_count', 0):,} views; "
             f"{item.get('views_per_hour') or 0:,.0f} views/hour; {label}"
         )
-        lines.append(f"   - Channel: {item.get('channel', '')}; [Watch]({item['url']})")
+        lines.append(f"   - Channel: {item.get('channel', '')}; [Watch]({item.get('url', '#')})")
     lines.extend(["", "## Instagram hashtag candidates", ""])
     candidates = report["instagram_candidates"]
     if not candidates:
