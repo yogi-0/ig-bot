@@ -44,6 +44,7 @@ const Reel = ({title, scenes, sceneImages = [], sceneTimings = []}) => {
   const visibleCount = Math.max(1, Math.ceil(progress * words.length));
   const visibleWords = words.slice(0, visibleCount);
   const image = sceneImages[index];
+  const previousImage = index > 0 ? sceneImages[index - 1] : null;
   const titleOpacity = interpolate(localFrame, [0, 14], [0, 1], {extrapolateRight: "clamp"});
   const sceneLabel = ["THE SURPRISE", "THE REASON", "THE TAKEAWAY"][index % 3];
 
@@ -57,8 +58,16 @@ const Reel = ({title, scenes, sceneImages = [], sceneTimings = []}) => {
             objectFit: "cover", filter: "blur(18px) brightness(.48) saturate(1.3)",
             transform: `scale(${1.12 + zoom * .025}) translate(${-driftX * .45}px, ${-driftY * .45}px)`,
           }} />
+          {previousImage && localFrame < 10 ? (
+            <Img src={staticFile(previousImage)} style={{
+              position: "absolute", width: "100%", height: "100%", objectFit: "cover",
+              opacity: 1 - transitionIn, transform: "scale(1.08)",
+              filter: "saturate(1.1) contrast(1.05)",
+            }} />
+          ) : null}
           <Img src={staticFile(image)} style={{
             position: "absolute", width: "100%", height: "100%", objectFit: "cover",
+            opacity: transitionIn,
             transform: `translate(${driftX}px, ${driftY}px) scale(${zoom}) rotate(${rotation}deg)`,
             filter: "saturate(1.18) contrast(1.08)",
           }} />
