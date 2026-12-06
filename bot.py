@@ -771,6 +771,51 @@ def scene_frame_timings(durations, fps=30):
     return timings
 
 
+def mix_background_music(video_path, music_path=None):
+    """Mix an optional user-supplied music bed under narration with voice-triggered ducking."""
+    video = Path(video_path)
+    configured = music_path or os.getenv("REEL_BACKGROUND_MUSIC", "assets/background.mp3")
+    if not configured:
+        return video
+    music = Path(configured)
+    if not music.is_absolute():
+        music = ROOT / music
+    if not music.is_file():
+        print(f"Background music not found at {music}; keeping the narration-only mix.")
+        return video
+    if music.resolve() == video.resolve():
+        raise ValueError("Background music must be a separate audio file")
+    output = video.with_name(f"{video.stem}_mixed{video.suffix}")
+    duration_probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=noprint_wrappers=1:nokey=1", str(video)],
+        check=True, capture_output=True, text=True,
+    )
+    duration = float(duration_probe.stdout.strip())
+    if not 0 < duration <= 180:
+        raise ValueError("Rendered Reel duration must be between 0 and 180 seconds")
+    fade_start = max(0.0, duration - 1.0)
+    filter_graph = (
+        "[1:a]volume=0.22,afade=t=in:st=0:d=1[bed];"
+        "[bed][0:a]sidechaincompress=threshold=0.025:ratio=8:attack=20:release=350[ducked];"
+        "[0:a][ducked]amix=inputs=2:duration=first:dropout_transition=2,"
+        "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]"
+    )
+    subprocess.run(
+        ["ffmpeg", "-y", "-i", str(video), "-stream_loop", "-1", "-i", str(music),
+         "-filter_complex", filter_graph, "-map", "0:v:0", "-map", "[aout]",
+         "-af", f"afade=t=out:st={fade_start:.3f}:d=1",
+         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(output)],
+        check=True, capture_output=True, text=True,
+    )
+    if not output.is_file() or output.stat().st_size == 0:
+        raise RuntimeError("FFmpeg did not produce the background-music mix")
+    video.unlink()
+    output.replace(video)
+    print(f"Mixed background music with voice ducking: {music.name}")
+    return video
+
+
 def reel_script_prompt(topic, language="mixed"):
     """Build a retention-first prompt without rewarding misleading clickbait."""
     language_instruction = {
@@ -858,7 +903,8 @@ def make_reel(topic):
     concat_file.write_text("\n".join(concat_lines) + "\n", encoding="utf-8")
     subprocess.run(
         ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_file),
-         "-c", "copy", str(voice)],
+         "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000",
+         "-c:a", "libmp3lame", "-q:a", "2", str(voice)],
         check=True, capture_output=True, text=True,
     )
     scene_timings = scene_frame_timings(durations)
@@ -880,6 +926,7 @@ def make_reel(topic):
     subprocess.run(command, cwd=ROOT, check=True)
     if not video.is_file() or video.stat().st_size == 0:
         raise RuntimeError("Remotion did not produce a video")
+    mix_background_music(video)
     return video, caption
 
 
