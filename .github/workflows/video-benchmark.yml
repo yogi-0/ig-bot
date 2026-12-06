@@ -8,6 +8,11 @@ on:
         type: boolean
         required: true
         default: false
+      video_only_retry:
+        description: "Skip text/image/vision calls and retry only the video providers"
+        type: boolean
+        required: true
+        default: false
       allow_paid_video_benchmark:
         description: "Enable Replicate API test; may incur charges if its free allowance is unavailable"
         type: boolean
@@ -29,8 +34,11 @@ jobs:
       - name: Install benchmark dependencies
         run: python -m pip install "requests>=2.32,<3" "openai>=1.50,<3"
       - name: Validate benchmark scripts
-        run: python -m py_compile video_benchmark.py agnes_omnimodal_benchmark.py
+        run: python -m py_compile video_benchmark.py agnes_omnimodal_benchmark.py test_agnes_benchmark.py
+      - name: Test benchmark retry and vision handling
+        run: python -m unittest -v test_agnes_benchmark
       - name: Run Agnes omnimodal benchmark
+        if: ${{ inputs.video_only_retry != true }}
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
           AGNES_BENCHMARK_ALLOW_GENERATION: ${{ inputs.run_agnes_generation && '1' || '0' }}
@@ -44,6 +52,7 @@ jobs:
           REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
           VIDEO_BENCHMARK_ALLOW_PAID: ${{ inputs.allow_paid_video_benchmark && '1' || '0' }}
           VIDEO_BENCHMARK_TIMEOUT: "900"
+          AGNES_VIDEO_MAX_RETRIES: "6"
         run: python video_benchmark.py
       - name: Upload benchmark clips and report
         if: always()
