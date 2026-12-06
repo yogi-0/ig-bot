@@ -9,6 +9,7 @@ An Instagram bot that creates content, publishes posts and Reels, and replies to
 - Suggests topics from Google News and discovers mixed-niche trend signals through permitted sources.
 - Produces cross-platform trend intelligence from Instagram hashtag metadata, YouTube popular videos, Google Trends India, Reddit RSS, Google News RSS, and manually submitted Reel references.
 - Groups recurring topics across sources and ranks original Reel opportunities with evidence links and suggested editorial angles.
+- Stores up to 30 discovery snapshots and labels topics as new, rising, or recurring based on previous runs.
 - Can run discovery daily at 08:00 IST through GitHub Actions (after this workflow is merged into the default branch).
 - Replies to comments on your five most recent posts.
 - Uses Gemini, Groq, and NVIDIA models with fallback and task-specific performance tracking.
@@ -33,7 +34,7 @@ Run **discover** from GitHub Actions to build a broader trend-intelligence repor
 - **Google News RSS:** current news topics.
 - **Manual references:** optional Instagram Reel/post links and editorial notes in `trend_sources.json`. The bot stores these as references and never fetches their pages or downloads their media.
 
-The report groups recurring keywords and phrases across sources, ranks cross-source topic opportunities, and suggests original editorial angles with supporting links. It also includes source-level candidate lists and API errors. Scores indicate repeated attention and available engagement signals, not guaranteed virality or Instagram reach.
+The report groups recurring keywords and phrases across sources, ranks cross-source topic opportunities, and suggests original editorial angles with supporting links. It also compares up to 30 previous discovery snapshots to label topics as new, rising, or recurring. Source-level candidate lists and API errors are included. Scores indicate repeated attention and available engagement signals, not guaranteed virality or Instagram reach. The daily workflow persists `discovery/history.jsonl` on the default branch after each scheduled run.
 
 ### Configure
 
