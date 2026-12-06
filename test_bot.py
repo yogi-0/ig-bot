@@ -43,6 +43,64 @@ class BotTests(unittest.TestCase):
         self.assertIn("nuance, exception", prompt)
         self.assertIn("Why people misunderstand sleep", prompt)
 
+    def test_google_trends_rss_parser_keeps_india_trending_topics(self):
+        xml = b"""<rss><channel><item><title>AI tools</title><link>https://trends.google.com/trends/explore?q=ai</link><pubDate>Sat, 06 Dec 2026 08:00:00 GMT</pubDate></item></channel></rss>"""
+        items = viral_discovery.parse_news_rss(
+            xml, source="google_trends_india"
+        )
+        self.assertEqual(items[0]["source"], "google_trends_india")
+        self.assertEqual(items[0]["title"], "AI tools")
+
+    def test_reddit_atom_parser_extracts_public_discussion_links(self):
+        xml = b"""<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Why do people use AI agents?</title><link href="https://www.reddit.com/r/technology/comments/abc/example/"/><published>2026-12-06T08:00:00+00:00</published></entry></feed>"""
+        items = viral_discovery.parse_atom_feed(xml)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["source"], "reddit_rss")
+        self.assertIn("AI agents", items[0]["title"])
+
+    def test_youtube_popular_maps_public_statistics_and_short_candidates(self):
+        class Response:
+            def raise_for_status(self):
+                return None
+            def json(self):
+                return {"items": [{
+                    "id": "video123",
+                    "snippet": {
+                        "title": "A useful technology explainer",
+                        "channelTitle": "Example Channel",
+                        "publishedAt": "2026-12-06T07:00:00Z",
+                    },
+                    "statistics": {"viewCount": "10000", "likeCount": "500", "commentCount": "50"},
+                    "contentDetails": {"duration": "PT45S"},
+                }]}
+        calls = []
+        def http_get(url, **kwargs):
+            calls.append((url, kwargs))
+            return Response()
+        items, errors = viral_discovery.fetch_youtube_popular(
+            "test-key", http_get=http_get
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(items[0]["view_count"], 10000)
+        self.assertTrue(items[0]["short_candidate"])
+        self.assertEqual(items[0]["url"], "https://www.youtube.com/watch?v=video123")
+        self.assertEqual(calls[0][1]["params"]["regionCode"], "IN")
+
+    def test_cross_source_topic_opportunities_prioritize_repeated_topics(self):
+        report = viral_discovery.build_discovery_report(
+            [], [], [], [],
+            youtube=[{"title": "AI agents are changing work"}],
+            trends=[{"title": "AI agents in business"}],
+            reddit=[{"title": "How do AI agents work?"}],
+        )
+        self.assertTrue(report["topic_opportunities"])
+        top = report["topic_opportunities"][0]
+        self.assertIn("AI agents", top["topic"])
+        self.assertGreaterEqual(top["source_count"], 2)
+        rendered = viral_discovery.render_markdown(report)
+        self.assertIn("Best topic opportunities", rendered)
+        self.assertIn("YouTube India popular videos", rendered)
+
     def test_instagram_hashtag_discovery_uses_graph_api_metadata_only(self):
         calls = []
         def graph_get(path, params):
