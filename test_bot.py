@@ -101,6 +101,35 @@ class BotTests(unittest.TestCase):
         self.assertIn("Best topic opportunities", rendered)
         self.assertIn("YouTube India popular videos", rendered)
 
+    def test_discovery_history_marks_new_and_rising_topics(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            history_path = Path(tmp) / "discovery" / "history.jsonl"
+            first = viral_discovery.build_discovery_report(
+                [], [], [], [],
+                youtube=[{"title": "AI agents are changing work"}],
+                reddit=[{"title": "How do AI agents work?"}],
+                generated_at="2026-12-05T08:00:00+00:00",
+            )
+            viral_discovery.add_historical_signals(first, history_path)
+            self.assertEqual(first["topic_opportunities"][0]["momentum"], "new")
+
+            second = viral_discovery.build_discovery_report(
+                [], [], [], [],
+                youtube=[{"title": "AI agents are changing work"}],
+                trends=[{"title": "AI agents in business"}],
+                reddit=[{"title": "How do AI agents work?"}],
+                generated_at="2026-12-06T08:00:00+00:00",
+            )
+            viral_discovery.add_historical_signals(second, history_path)
+            ai_agents = next(
+                item for item in second["topic_opportunities"]
+                if item["topic"] == "ai agents"
+            )
+            self.assertEqual(ai_agents["momentum"], "rising")
+            self.assertEqual(ai_agents["historical_runs"], 1)
+            self.assertGreater(ai_agents["score_change"], 0)
+            self.assertEqual(second["historical_context"]["snapshots_analyzed"], 1)
+
     def test_instagram_hashtag_discovery_uses_graph_api_metadata_only(self):
         calls = []
         def graph_get(path, params):
