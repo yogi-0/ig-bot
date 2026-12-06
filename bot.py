@@ -626,7 +626,9 @@ def generate_reel_visual(prompt, output_path, scene_number):
     if not key:
         raise RuntimeError("POLLINATIONSKEY is required to generate scene visuals")
     visual_prompt = (
-        "Create a premium, cinematic vertical 9:16 educational explainer-video frame. "
+        "Create a premium, cinematic vertical 9:16 educational explainer-video frame, rendered "
+        "at portrait 720x1280 composition. Fill the entire portrait canvas; do not design a square "
+        "image or place key objects near the left/right crop boundaries. "
         "Use sophisticated 3D illustration, realistic materials, dramatic studio lighting, "
         "depth, rich but tasteful colors, a clear central subject, and a polished documentary look. "
         "The image must visually explain this specific scene: " + prompt +
@@ -637,7 +639,7 @@ def generate_reel_visual(prompt, output_path, scene_number):
         "https://gen.pollinations.ai/v1/images/generations",
         headers={"Authorization": f"Bearer {key}"},
         json={"prompt": visual_prompt, "model": "tongyi-mai/z-image-turbo",
-              "size": "1024x1024", "response_format": "url"},
+              "size": "720x1280", "response_format": "url"},
         timeout=(10, 180),
     )
     response.raise_for_status()
