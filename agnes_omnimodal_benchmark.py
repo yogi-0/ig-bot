@@ -108,7 +108,9 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     key = os.getenv("AGNES_API_KEY", "").strip()
     results = []
-    if not key:
+    if os.getenv("AGNES_BENCHMARK_ALLOW_GENERATION") != "1":
+        results.append({"capability": "Agnes Omnimodal", "status": "skipped", "reason": "Agnes generation is not explicitly enabled"})
+    elif not key:
         results.append({
             "capability": "Agnes Omnimodal", "status": "skipped",
             "reason": "AGNES_API_KEY is not configured",
