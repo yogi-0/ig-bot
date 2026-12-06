@@ -8,7 +8,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
-from openai import OpenAI
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "build" / "video-benchmark"
@@ -126,6 +125,7 @@ def main():
         base_url = os.getenv("AGNES_BASE_URL", "https://apihub.agnes-ai.com").rstrip("/")
         if not base_url.endswith("/v1"):
             base_url += "/v1"
+        from openai import OpenAI
         client = OpenAI(api_key=key, base_url=base_url, timeout=120, max_retries=1)
         image_path, image_mime = None, None
         try:
