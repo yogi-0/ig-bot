@@ -1,0 +1,41 @@
+name: Cloud video provider benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      allow_paid_video_benchmark:
+        description: "Enable Replicate API test; may incur charges if its free allowance is unavailable"
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install benchmark dependency
+        run: python -m pip install "requests>=2.32,<3"
+      - name: Run provider benchmark
+        env:
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+          AGNES_BASE_URL: ${{ vars.AGNES_BASE_URL || 'https://apihub.agnes-ai.com' }}
+          REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
+          VIDEO_BENCHMARK_ALLOW_PAID: ${{ inputs.allow_paid_video_benchmark && '1' || '0' }}
+          VIDEO_BENCHMARK_TIMEOUT: "900"
+        run: python video_benchmark.py
+      - name: Upload benchmark clips and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloud-video-benchmark
+          path: build/video-benchmark/
+          if-no-files-found: warn
+          retention-days: 7
