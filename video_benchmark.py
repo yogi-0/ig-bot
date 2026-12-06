@@ -104,20 +104,19 @@ def find_video_id(data):
 
 
 def find_video_url(data):
-    candidates = [data.get("video_url"), data.get("url"), data.get("output_url"),
-                  data.get("download_url"), data.get("output")]
-    for key in ("data", "result", "video", "output"):
-        child = data.get(key)
-        if isinstance(child, dict):
-            candidates.extend([child.get("video_url"), child.get("url"),
-                               child.get("output_url"), child.get("download_url")])
-        elif isinstance(child, list):
-            candidates.extend(child)
-    for value in candidates:
-        if isinstance(value, dict):
-            value = value.get("video_url") or value.get("url")
-        if isinstance(value, str) and value.startswith("https://"):
-            return value
+    """Find a secure video URL in common nested provider response shapes."""
+    keys = ("video_url", "url", "output_url", "download_url")
+    pending = [data]
+    while pending:
+        current = pending.pop(0)
+        if isinstance(current, dict):
+            for key in keys:
+                value = current.get(key)
+                if isinstance(value, str) and value.startswith("https://"):
+                    return value
+            pending.extend(value for value in current.values() if isinstance(value, (dict, list)))
+        elif isinstance(current, list):
+            pending.extend(current)
     return None
 
 
