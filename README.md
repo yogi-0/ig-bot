@@ -19,7 +19,7 @@ An Instagram bot that creates content, publishes posts and Reels, and replies to
 ## Limitations
 
 - Instagram discovery depends on Meta API access, account eligibility, permissions, and hashtag availability. It ranks available interaction signals, not true reach or view-based virality.
-- Reels use three scene-specific AI-generated illustrations with cinematic camera motion, animated captions, and transitions; they are not full AI-generated video clips.
+- Reels use three scene-specific AI-generated illustrations with scene-dependent camera paths, layered depth treatment, animated word reveals, and a voice-first audio mix. They are not full AI-generated video clips unless an optional video-generation provider is added.
 - AI provider usage can incur charges; configure spending limits.
 - Publishing is limited to one post per UTC day.
 
@@ -104,10 +104,21 @@ remain unchanged.
 ## AI explainer visuals
 
 Reel previews now create a separate visual storyboard and generate one cinematic illustration
-for each spoken scene using the existing Pollinations image API. Remotion crops the images
-to portrait 9:16 and adds slow camera movement, layered gradients, scene labels, and
-synchronized captions. The renderer uses generated still images rather than full AI video
-clips, which keeps the workflow lighter and more cost-conscious.
+for each spoken scene using the existing Pollinations image API. Remotion renders a distinct
+camera path for each scene (push-in, pull-back and vertical movement), a blurred depth plate
+behind the main image, cinematic vignette/lighting treatment, scene-specific labels, and
+progressive word-by-word caption reveals. The renderer still uses generated still images rather
+than full AI video clips; these animation and compositing effects run on standard GitHub
+Actions CPU runners and do not require a local NVIDIA GPU.
+
+Voice clips are re-encoded and loudness-normalised before rendering to reduce level changes
+between separately generated scene narrations. Optional background music is mixed after the
+video render with voice-triggered ducking, a short fade-in/fade-out and final loudness
+normalisation. To enable it, add a properly licensed audio file to the repository at
+`assets/background.mp3`, or set the Actions variable `REEL_BACKGROUND_MUSIC` to another
+repository-relative path. If the file is absent, the preview remains narration-only. The bot
+does not download music or assume that a track is licensed for reuse. Keep music volume low
+enough that the Hindi/Hinglish narration remains clearly intelligible.
 
 The workflow needs the existing `POLLINATIONSKEY` secret and
 `FREE_TIER_CONFIRMED=1` repository variable. A Reel preview makes three image-generation
