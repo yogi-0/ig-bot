@@ -102,6 +102,7 @@ jobs:
           SARVAM_TTS_SPEAKER: ${{ vars.SARVAM_TTS_SPEAKER || 'ishita_enhi_companion' }}
           SARVAM_TTS_PACE: ${{ vars.SARVAM_TTS_PACE || '1.0' }}
           SARVAM_TTS_TEMPERATURE: ${{ vars.SARVAM_TTS_TEMPERATURE || '0.7' }}
+          REEL_BACKGROUND_MUSIC: ${{ vars.REEL_BACKGROUND_MUSIC || 'assets/background.mp3' }}
           GEMINI_MODELS: ${{ vars.GEMINI_MODELS || 'gemini-4-hydrogen' }}
           GROQ_MODELS: ${{ vars.GROQ_MODELS || 'llama-3.3-70b-versatile,llama-3.1-8b-instant' }}
           NVIDIA_MODELS: ${{ vars.NVIDIA_MODELS || 'google/gemma-3-4b-it' }}
