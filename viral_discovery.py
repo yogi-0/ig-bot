@@ -304,6 +304,62 @@ def build_topic_opportunities(collections, limit=15):
     return ranked[:limit]
 
 
+def add_historical_signals(report, history_path, max_snapshots=30):
+    """Compare this run with saved snapshots and append a compact history record."""
+    history_path = Path(history_path)
+    history_path.parent.mkdir(parents=True, exist_ok=True)
+    history = []
+    if history_path.exists():
+        with history_path.open(encoding="utf-8") as file:
+            for line in file:
+                try:
+                    record = json.loads(line)
+                    if isinstance(record, dict) and isinstance(record.get("topics"), list):
+                        history.append(record)
+                except json.JSONDecodeError:
+                    continue
+    history = history[-max_snapshots:]
+    previous = {}
+    seen_in_runs = {}
+    for snapshot in history:
+        snapshot_topics = {}
+        for item in snapshot.get("topics", []):
+            topic = str(item.get("topic", "")).strip().lower()
+            if topic:
+                snapshot_topics[topic] = int(item.get("score", 0))
+                seen_in_runs[topic] = seen_in_runs.get(topic, 0) + 1
+        previous = snapshot_topics
+
+    for item in report.get("topic_opportunities", []):
+        topic = item["topic"].lower()
+        prior_score = previous.get(topic)
+        item["historical_runs"] = seen_in_runs.get(topic, 0)
+        item["previous_score"] = prior_score
+        item["score_change"] = item["score"] - prior_score if prior_score is not None else None
+        if prior_score is None:
+            item["momentum"] = "new"
+        elif item["score"] > prior_score:
+            item["momentum"] = "rising"
+        else:
+            item["momentum"] = "recurring"
+
+    record = {
+        "generated_at": report.get("generated_at", datetime.now(timezone.utc).isoformat()),
+        "topics": [
+            {"topic": item["topic"], "score": item["score"], "source_count": item["source_count"]}
+            for item in report.get("topic_opportunities", [])
+        ],
+    }
+    with history_path.open("a", encoding="utf-8") as file:
+        file.write(json.dumps(record, ensure_ascii=False) + "\n")
+    report["historical_context"] = {
+        "snapshots_analyzed": len(history),
+        "snapshots_retained": min(len(history) + 1, max_snapshots),
+        "history_file": history_path.name,
+    }
+    return report
+
+
 def build_discovery_report(instagram, news, manual, errors, generated_at=None,
                            youtube=None, trends=None, reddit=None):
     """Return cross-platform trend report; source media is never downloaded."""
@@ -351,7 +407,7 @@ def render_markdown(report):
         lines.append("Not enough cross-source signals yet. Run discovery again after configuring more sources.")
     for index, item in enumerate(opportunities, 1):
         lines.extend([
-            f"{index}. **{item['topic']}** — score {item['score']}; {item['source_count']} source groups; {item['mentions']} mentions",
+            f"{index}. **{item['topic']}** — score {item['score']}; {item['source_count']} source groups; {item['mentions']} mentions; momentum: {item.get('momentum', 'untracked')}",
             f"   - Sources: {', '.join(item['sources'])}",
             f"   - Original Reel angle: {item['original_reel_angle']}",
             f"   - Evidence: {' | '.join(item['evidence_titles'])}",
