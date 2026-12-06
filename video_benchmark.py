@@ -58,6 +58,8 @@ def download_video(url, destination, headers=None):
 
 
 def run_agnes():
+    if os.getenv("AGNES_BENCHMARK_ALLOW_GENERATION") != "1":
+        return {"provider": "Agnes", "model": "agnes-video-2.5-flash", "status": "skipped", "reason": "Agnes generation is not explicitly enabled"}
     key = os.getenv("AGNES_API_KEY", "").strip()
     if not key:
         return {"provider": "Agnes", "model": "agnes-video-2.5-flash", "status": "skipped", "reason": "AGNES_API_KEY is not configured"}
