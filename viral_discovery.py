@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import requests
+import xml.etree.ElementTree as ET
 
 MEDIA_FIELDS = "id,caption,media_type,permalink,timestamp,like_count,comments_count"
 DEFAULT_HASHTAGS = (
@@ -40,8 +41,6 @@ def normalize_hashtag(value):
 
 
 def parse_news_rss(xml_content, limit=10, source="news_rss"):
-    import xml.etree.ElementTree as ET
-
     root = ET.fromstring(xml_content)
     items = []
     for item in root.findall("./channel/item")[:limit]:
@@ -103,13 +102,13 @@ def fetch_reddit_trends(http_get=requests.get, subreddits=REDDIT_FEEDS):
             )
             response.raise_for_status()
             items.extend(parse_atom_feed(response.content, limit=20, source=f"reddit:r/{subreddit}"))
-        except (requests.RequestException, ValueError):
+        except (requests.RequestException, ValueError, ET.ParseError):
             errors.append({"source": f"reddit:r/{subreddit}", "error": "FeedUnavailable"})
     return items, errors
 
 
 def _duration_seconds(value):
-    match = re.fullmatch(r"PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?", value or "")
+    match = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", value or "")
     if not match:
         return None
     hours, minutes, seconds = (int(part or 0) for part in match.groups())
@@ -272,8 +271,8 @@ def build_topic_opportunities(collections, limit=15):
         for item in items:
             title = str(item.get("title", ""))
             words = [
-                word for word in re.findall(r"[a-zA-Z][a-zA-Z0-9'-]{3,}", title.lower())
-                if word not in STOPWORDS
+                word for word in re.findall(r"[a-zA-Z][a-zA-Z0-9'-]{1,}", title.lower())
+                if len(word) >= 2 and word not in STOPWORDS
             ]
             phrases = set(words)
             phrases.update(" ".join(words[index:index + 2]) for index in range(len(words) - 1))
@@ -288,7 +287,7 @@ def build_topic_opportunities(collections, limit=15):
         source_count = len(entry["sources"])
         if len(phrase) < 5:
             continue
-        score = source_count * 20 + min(entry["mentions"], 10) * 2
+        score = source_count * 20 + min(entry["mentions"], 10) * 2 + (5 if " " in phrase else 0)
         ranked.append({
             "topic": phrase,
             "score": score,
