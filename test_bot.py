@@ -16,6 +16,26 @@ import requests
 
 import bot
 import viral_discovery
+import video_benchmark
+
+
+class VideoBenchmarkTests(unittest.TestCase):
+    @patch.dict("os.environ", {"AGNES_API_KEY": ""}, clear=False)
+    def test_agnes_without_key_is_skipped_without_network_call(self):
+        result = video_benchmark.run_agnes()
+        self.assertEqual(result["status"], "skipped")
+        self.assertIn("AGNES_API_KEY", result["reason"])
+
+    @patch.dict("os.environ", {"REPLICATE_API_TOKEN": "", "VIDEO_BENCHMARK_ALLOW_PAID": "0"}, clear=False)
+    def test_replicate_without_key_is_skipped(self):
+        result = video_benchmark.run_replicate()
+        self.assertEqual(result["status"], "skipped")
+
+    @patch.dict("os.environ", {"REPLICATE_API_TOKEN": "test-token", "VIDEO_BENCHMARK_ALLOW_PAID": "0"}, clear=False)
+    def test_replicate_is_opt_in_even_when_key_exists(self):
+        result = video_benchmark.run_replicate()
+        self.assertEqual(result["status"], "skipped")
+        self.assertIn("not explicitly enabled", result["reason"])
 
 
 class BotTests(unittest.TestCase):
