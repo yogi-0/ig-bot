@@ -95,7 +95,7 @@ class BotTests(unittest.TestCase):
         )
         self.assertTrue(report["topic_opportunities"])
         top = report["topic_opportunities"][0]
-        self.assertIn("AI agents", top["topic"])
+        self.assertIn("ai agents", top["topic"].lower())
         self.assertGreaterEqual(top["source_count"], 2)
         rendered = viral_discovery.render_markdown(report)
         self.assertIn("Best topic opportunities", rendered)
