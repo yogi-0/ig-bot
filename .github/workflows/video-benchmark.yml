@@ -41,7 +41,7 @@ jobs:
         if: ${{ inputs.video_only_retry != true }}
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
-          AGNES_BENCHMARK_ALLOW_GENERATION: ${{ inputs.run_agnes_generation && '1' || '0' }}
+          AGNES_BENCHMARK_ALLOW_GENERATION: ${{ (inputs.run_agnes_generation || inputs.video_only_retry) && '1' || '0' }}
           AGNES_BASE_URL: ${{ vars.AGNES_BASE_URL || 'https://apihub.agnes-ai.com' }}
         run: python agnes_omnimodal_benchmark.py
       - name: Run video provider benchmark
