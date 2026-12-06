@@ -799,12 +799,11 @@ def mix_background_music(video_path, music_path=None):
         "[1:a]volume=0.22,afade=t=in:st=0:d=1[bed];"
         "[bed][0:a]sidechaincompress=threshold=0.025:ratio=8:attack=20:release=350[ducked];"
         "[0:a][ducked]amix=inputs=2:duration=first:dropout_transition=2,"
-        "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]"
+        f"loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,afade=t=out:st={fade_start:.3f}:d=1[aout]"
     )
     subprocess.run(
         ["ffmpeg", "-y", "-i", str(video), "-stream_loop", "-1", "-i", str(music),
          "-filter_complex", filter_graph, "-map", "0:v:0", "-map", "[aout]",
-         "-af", f"afade=t=out:st={fade_start:.3f}:d=1",
          "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(output)],
         check=True, capture_output=True, text=True,
     )
