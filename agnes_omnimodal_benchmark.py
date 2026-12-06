@@ -15,10 +15,10 @@ OUT = ROOT / "build" / "video-benchmark"
 TEXT_MODEL = "agnes-2.5-flash"
 IMAGE_MODEL = "agnes-image-2.5-flash"
 IMAGE_PROMPT = (
-    "Create a premium cinematic vertical 9:16 editorial photograph for an educational "
-    "Instagram Reel: a lone astronaut standing beside a vast lunar crater, Earth visible "
-    "on the horizon, dramatic natural light, realistic lunar surface detail, clear central "
-    "subject, strong depth, no typography, no labels, no logos, no watermark."
+    "Premium cinematic vertical 9:16 editorial photograph for an educational Instagram "
+    "Reel: a lone astronaut beside a vast lunar crater, Earth visible on the horizon, "
+    "dramatic natural light, realistic lunar surface detail, clear central subject, "
+    "strong depth, no typography, labels, logos, or watermark."
 )
 TEXT_PROMPT = (
     "Write a 3-scene, 20-second Hinglish Instagram Reel script about one surprising but "
@@ -28,33 +28,22 @@ TEXT_PROMPT = (
 )
 
 
-def safe_error(response):
-    try:
-        data = response.json()
-        message = data.get("error") or data.get("message") or data.get("detail")
-        if isinstance(message, dict):
-            message = message.get("message") or message.get("type")
-        if isinstance(message, str):
-            return message[:400]
-    except (ValueError, requests.RequestException):
-        pass
-    return f"HTTP {response.status_code}"
-
-
 def write_image(image, destination):
     if getattr(image, "url", None):
         response = requests.get(image.url, timeout=(15, 120))
         response.raise_for_status()
         data = response.content
+        source_format = "url"
     elif getattr(image, "b64_json", None):
         data = base64.b64decode(image.b64_json, validate=True)
+        source_format = "b64_json"
     else:
         raise RuntimeError("Agnes image response contained neither URL nor b64_json")
     if len(data) < 10_000 or len(data) > 25 * 1024 * 1024:
         raise RuntimeError(f"Unexpected image size: {len(data)} bytes")
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes(data)
-    return len(data)
+    return len(data), source_format
 
 
 def run_text(client):
@@ -67,14 +56,10 @@ def run_text(client):
     content = response.choices[0].message.content
     if not isinstance(content, str) or not content.strip():
         raise RuntimeError("Text model returned empty/non-text content")
-    result = {
-        "capability": "text_generation",
-        "model": TEXT_MODEL,
-        "status": "success",
-        "seconds_elapsed": round(time.monotonic() - started, 2),
-        "output": content.strip(),
+    return {
+        "capability": "text_generation", "model": TEXT_MODEL, "status": "success",
+        "seconds_elapsed": round(time.monotonic() - started, 2), "output": content.strip(),
     }
-    return result
 
 
 def run_image(client):
@@ -87,86 +72,69 @@ def run_image(client):
     )
     image = response.data[0]
     path = OUT / "agnes-image-2.5-flash.png"
-    size = write_image(image, path)
-    return {
-        "capability": "image_generation",
-        "model": IMAGE_MODEL,
-        "status": "success",
+    size, source_format = write_image(image, path)
+    return ({
+        "capability": "image_generation", "model": IMAGE_MODEL, "status": "success",
         "seconds_elapsed": round(time.monotonic() - started, 2),
-        "file": path.name,
-        "bytes": size,
-        "source_format": "url" if getattr(image, "url", None) else "b64_json",
-    }, getattr(image, "url", None)
+        "file": path.name, "bytes": size, "source_format": source_format,
+    }, getattr(image, "url", None))
 
 
 def run_vision(client, image_url):
     if not image_url:
         return {
-            "capability": "image_understanding",
-            "model": TEXT_MODEL,
-            "status": "skipped",
-            "reason": "Generated image was returned as base64; vision URL test requires a public image URL",
+            "capability": "image_understanding", "model": TEXT_MODEL, "status": "skipped",
+            "reason": "Image response was base64; vision URL test requires a public image URL",
         }
     started = time.monotonic()
     response = client.chat.completions.create(
         model=TEXT_MODEL,
-        messages=[{
-            "role": "user",
-            "content": [
-                {"type": "text", "text": "Describe the composition, visible objects, lighting, and any obvious visual defects in this image. Do not guess hidden details."},
-                {"type": "image_url", "image_url": {"url": image_url}},
-            ],
-        }],
+        messages=[{"role": "user", "content": [
+            {"type": "text", "text": "Describe the composition, visible objects, lighting, and obvious visual defects. Do not guess hidden details."},
+            {"type": "image_url", "image_url": {"url": image_url}},
+        ]}],
         max_tokens=500,
     )
     content = response.choices[0].message.content
     if not isinstance(content, str) or not content.strip():
         raise RuntimeError("Vision model returned empty/non-text content")
     return {
-        "capability": "image_understanding",
-        "model": TEXT_MODEL,
-        "status": "success",
-        "seconds_elapsed": round(time.monotonic() - started, 2),
-        "output": content.strip(),
+        "capability": "image_understanding", "model": TEXT_MODEL, "status": "success",
+        "seconds_elapsed": round(time.monotonic() - started, 2), "output": content.strip(),
     }
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     key = os.getenv("AGNES_API_KEY", "").strip()
+    results = []
     if not key:
-        results = [{"capability": "Agnes Omnimodal", "status": "skipped", "reason": "AGNES_API_KEY is not configured"}]
+        results.append({
+            "capability": "Agnes Omnimodal", "status": "skipped",
+            "reason": "AGNES_API_KEY is not configured",
+        })
     else:
-        base_url = os.getenv("AGNES_BASE_URL", "https://apihub.agnes-ai.com/v1").rstrip("/")
+        base_url = os.getenv("AGNES_BASE_URL", "https://apihub.agnes-ai.com").rstrip("/")
+        if not base_url.endswith("/v1"):
+            base_url += "/v1"
         client = OpenAI(api_key=key, base_url=base_url, timeout=120, max_retries=1)
-        results = []
         image_url = None
-        for capability, fn in (
-            ("text_generation", lambda: run_text(client)),
-            ("image_generation", lambda: run_image(client)),
-        ):
-            try:
-                value = fn()
-                if capability == "image_generation":
-                    result, image_url = value
-                else:
-                    result = value
-            except Exception as exc:
-                result = {
-                    "capability": capability,
-                    "status": "failed",
-                    "reason": f"{type(exc).__name__}: {str(exc)[:400]}",
-                }
-            results.append(result)
+        try:
+            results.append(run_text(client))
+        except Exception as exc:
+            results.append({"capability": "text_generation", "model": TEXT_MODEL,
+                            "status": "failed", "reason": f"{type(exc).__name__}: {str(exc)[:400]}"})
+        try:
+            image_result, image_url = run_image(client)
+            results.append(image_result)
+        except Exception as exc:
+            results.append({"capability": "image_generation", "model": IMAGE_MODEL,
+                            "status": "failed", "reason": f"{type(exc).__name__}: {str(exc)[:400]}"})
         try:
             results.append(run_vision(client, image_url))
         except Exception as exc:
-            results.append({
-                "capability": "image_understanding",
-                "model": TEXT_MODEL,
-                "status": "failed",
-                "reason": f"{type(exc).__name__}: {str(exc)[:400]}",
-            })
+            results.append({"capability": "image_understanding", "model": TEXT_MODEL,
+                            "status": "failed", "reason": f"{type(exc).__name__}: {str(exc)[:400]}"})
 
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -179,23 +147,20 @@ def main():
             "account-specific free quota, billing, and concurrency",
         ],
         "results": results,
-        "note": "This is a capability smoke test, not a production quality certification. Confirm pricing and quotas in the Agnes console.",
+        "note": "Capability smoke test, not production quality certification. Confirm pricing and quotas in the Agnes console.",
     }
     (OUT / "agnes-omnimodal.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     lines = ["# Agnes Omnimodal benchmark", "", f"Generated: {report['generated_at']}", ""]
     for item in results:
-        lines += [
-            f"## {item.get('capability', 'Agnes')}",
-            f"- Model: {item.get('model', '—')}",
-            f"- Status: {item.get('status')}",
-            f"- Time: {item.get('seconds_elapsed', '—')} seconds",
-            f"- File: {item.get('file', '—')}",
-            f"- Note: {item.get('reason', '—')}",
-            "",
-        ]
+        lines.extend([f"## {item.get('capability', 'Agnes')}",
+                      f"- Model: {item.get('model', '—')}",
+                      f"- Status: {item.get('status')}",
+                      f"- Time: {item.get('seconds_elapsed', '—')} seconds",
+                      f"- File: {item.get('file', '—')}",
+                      f"- Note: {item.get('reason', '—')}", ""])
         if item.get("output"):
-            lines += ["### Output", "", item["output"], ""]
-    lines += ["## Not yet verified", *[f"- {item}" for item in report["not_yet_verified"]], ""]
+            lines.extend(["### Output", "", item["output"], ""])
+    lines.extend(["## Not yet verified", *[f"- {x}" for x in report["not_yet_verified"]], ""])
     (OUT / "agnes-omnimodal.md").write_text("\n".join(lines), encoding="utf-8")
     for item in results:
         print(json.dumps({k: v for k, v in item.items() if k != "output"}, ensure_ascii=False))
