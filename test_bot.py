@@ -533,7 +533,7 @@ class BotTests(unittest.TestCase):
             def fake_run(command, **kwargs):
                 calls.append(command)
                 if command[0] == "ffprobe":
-                    return Mock(stdout="12.5\\n")
+                    return Mock(stdout="12.5\n")
                 Path(command[-1]).write_bytes(b"mixed-video")
                 return Mock(stdout="", stderr="")
             with patch("bot.subprocess.run", side_effect=fake_run):
