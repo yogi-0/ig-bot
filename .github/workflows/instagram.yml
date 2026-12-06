@@ -89,7 +89,7 @@ jobs:
           CONTENT_MODE: ${{ github.event_name == 'schedule' && 'discover' || inputs.mode }}
           CONTENT_TOPIC: ${{ inputs.topic }}
           IG_PUBLISH_APPROVAL: ${{ inputs.publish_approval }}
-          COMMENT_POST_COUNT: ${{ inputs.post_count }}
+          COMMENT_POST_COUNT: ${{ inputs.post_count || '1' }}
           FREE_TIER_CONFIRMED: ${{ vars.FREE_TIER_CONFIRMED }}
           AUTO_MODEL_DISCOVERY: ${{ vars.AUTO_MODEL_DISCOVERY }}
           REFRESH_MODEL_CACHE: ${{ inputs.refresh_model_cache && '1' || '0' }}
