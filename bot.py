@@ -23,6 +23,9 @@ from viral_discovery import (
     DEFAULT_HASHTAGS,
     build_discovery_report,
     discover_instagram_hashtags,
+    fetch_google_trends,
+    fetch_reddit_trends,
+    fetch_youtube_popular,
     load_manual_references,
     parse_news_rss,
     render_markdown,
@@ -520,8 +523,25 @@ def discover_viral_content(per_hashtag=10):
     except (requests.RequestException, ValueError):
         errors.append({"hashtag": "news_rss", "error": "FeedUnavailable"})
 
+    trends = []
+    try:
+        trends = fetch_google_trends()
+    except (requests.RequestException, ValueError):
+        errors.append({"source": "google_trends_india", "error": "FeedUnavailable"})
+
+    reddit, reddit_errors = fetch_reddit_trends()
+    errors.extend(reddit_errors)
+
+    youtube, youtube_errors = fetch_youtube_popular(
+        os.getenv("YOUTUBE_API_KEY", "").strip()
+    )
+    errors.extend(youtube_errors)
+
     manual = load_manual_references(ROOT / "trend_sources.json")
-    report = build_discovery_report(instagram, news, manual, errors)
+    report = build_discovery_report(
+        instagram, news, manual, errors,
+        youtube=youtube, trends=trends, reddit=reddit,
+    )
     output_dir = ROOT / "discovery"
     output_dir.mkdir(exist_ok=True)
     (output_dir / "viral_discovery.json").write_text(
