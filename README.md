@@ -7,7 +7,9 @@ An Instagram bot that creates content, publishes posts and Reels, and replies to
 - Generates image posts and captions using AI.
 - Creates faceless explainer Reels with animations and voiceovers.
 - Suggests topics from Google News and discovers mixed-niche trend signals through permitted sources.
-- Produces a viral-content research report from official Instagram hashtag metadata, news RSS, and manually submitted Reel links.
+- Produces cross-platform trend intelligence from Instagram hashtag metadata, YouTube popular videos, Google Trends India, Reddit RSS, Google News RSS, and manually submitted Reel references.
+- Groups recurring topics across sources and ranks original Reel opportunities with evidence links and suggested editorial angles.
+- Can run discovery daily at 08:00 IST through GitHub Actions (after this workflow is merged into the default branch).
 - Replies to comments on your five most recent posts.
 - Uses Gemini, Groq, and NVIDIA models with fallback and task-specific performance tracking.
 - Lists available provider models without automatically enabling them.
@@ -20,21 +22,25 @@ An Instagram bot that creates content, publishes posts and Reels, and replies to
 - AI provider usage can incur charges; configure spending limits.
 - Publishing is limited to one post per UTC day.
 
-## Viral-content discovery (hybrid)
+## Viral-content discovery (cross-platform)
 
-Run the **discover** mode from GitHub Actions to create a trend-research report. It combines:
+Run **discover** from GitHub Actions to build a broader trend-intelligence report. The system combines:
 
-- **Official Instagram Graph API:** hashtag search and top-media metadata for the hashtags in `VIRAL_HASHTAGS`. The account must meet Meta's professional-account and API permission requirements. Meta controls which hashtags and media are available.
-- **News RSS:** current topic headlines from Google News.
-- **Manual references:** optional Instagram Reel/post links and notes in `trend_sources.json`. These links are stored as references only; the bot does not fetch their pages or download media.
+- **Instagram Graph API:** permitted hashtag search and top-media metadata. Requires an eligible professional account and Meta permissions; this is not an unrestricted Instagram Reels/Explore feed.
+- **YouTube Data API:** India's `mostPopular` chart, public view/like/comment counts, view velocity, and duration. Videos of 90 seconds or less are marked as *short candidates*; the API does not guarantee they are Shorts or vertical videos.
+- **Google Trends India RSS:** currently trending search topics.
+- **Reddit RSS:** public discussions from technology, science, learning, India, entrepreneurship and AI communities.
+- **Google News RSS:** current news topics.
+- **Manual references:** optional Instagram Reel/post links and editorial notes in `trend_sources.json`. The bot stores these as references and never fetches their pages or downloads their media.
 
-The report is uploaded as the `viral-discovery-report` workflow artifact and contains source links, available public interaction counts, a weighted interaction signal, short caption excerpts, and source errors. The interaction signal is not a measure of views, reach, or guaranteed virality.
+The report groups recurring keywords and phrases across sources, ranks cross-source topic opportunities, and suggests original editorial angles with supporting links. It also includes source-level candidate lists and API errors. Scores indicate repeated attention and available engagement signals, not guaranteed virality or Instagram reach.
 
 ### Configure
 
 1. Ensure the existing `IGUSERID` and `IGACCESSTOKEN` secrets are configured for a Meta-approved Instagram professional account with the required hashtag-search permissions.
-2. Optionally set the `VIRAL_HASHTAGS` Actions variable as a comma-separated list. The default mixed set is `reels,aitools,artificialintelligence,technology,psychology,science,history,business,productivity`.
-3. Optionally create `trend_sources.json` in the repository using this structure:
+2. Add a YouTube Data API key as the GitHub Actions secret `YOUTUBE_API_KEY`. YouTube discovery is skipped with a clear source warning if this key is absent. Public `videos.list` chart requests use an API key; see the [official YouTube API documentation](https://developers.google.com/youtube/v3/docs/videos/list).
+3. Optionally set the `VIRAL_HASHTAGS` Actions variable as a comma-separated list. The default mixed set is `reels,aitools,artificialintelligence,technology,psychology,science,history,business,productivity`.
+4. Optionally create `trend_sources.json` in the repository using this structure:
 
 ```json
 [
@@ -47,11 +53,11 @@ The report is uploaded as the `viral-discovery-report` workflow artifact and con
 ]
 ```
 
-4. In **Actions → Instagram bot → Run workflow**, select `discover`. Download the `viral-discovery-report` artifact to review the results.
+5. In **Actions → Instagram bot → Run workflow**, select `discover`. Download the `viral-discovery-report` artifact to review the results. After this workflow is merged into the default branch, a daily discovery run is scheduled for 08:00 IST; scheduled runs only collect and report trends.
 
 ### Originality and safety
 
-Discovery is research, not reposting. The bot does not scrape Instagram webpages, bypass login or rate limits, download other creators' Reels, or reuse their audio, scripts, captions, or visuals. Use broad topic signals and storytelling lessons to create a new script with original wording, examples, and generated visuals. Any future Reel still follows the existing preview and explicit `APPROVE` publishing gate.
+Discovery is research, not reposting. The bot does not scrape Instagram webpages, bypass login or rate limits, download other creators' Reels, or reuse their audio, scripts, captions, or visuals. Cross-platform data is used to identify topics and audience questions; create new scripts with original wording, examples, and generated visuals. Any future Reel still follows the existing preview and explicit `APPROVE` publishing gate.
 
 ## Reel language and voice settings
 
