@@ -147,6 +147,7 @@ jobs:
           files=()
           if [ -f state.json ]; then files+=(state.json); fi
           if [ -f model_stats.json ]; then files+=(model_stats.json); fi
+          if [ -f discovery/history.jsonl ]; then files+=(discovery/history.jsonl); fi
           if [ "${#files[@]}" -eq 0 ] && [ ! -f model_catalog.json ]; then
             exit 0
           fi
