@@ -3,6 +3,11 @@ name: Cloud video provider benchmark
 on:
   workflow_dispatch:
     inputs:
+      run_agnes_generation:
+        description: "Run Agnes text/image/video model calls; verify account pricing and free quota first"
+        type: boolean
+        required: true
+        default: false
       allow_paid_video_benchmark:
         description: "Enable Replicate API test; may incur charges if its free allowance is unavailable"
         type: boolean
@@ -28,11 +33,13 @@ jobs:
       - name: Run Agnes omnimodal benchmark
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+          AGNES_BENCHMARK_ALLOW_GENERATION: ${{ inputs.run_agnes_generation && '1' || '0' }}
           AGNES_BASE_URL: ${{ vars.AGNES_BASE_URL || 'https://apihub.agnes-ai.com' }}
         run: python agnes_omnimodal_benchmark.py
       - name: Run video provider benchmark
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+          AGNES_BENCHMARK_ALLOW_GENERATION: ${{ inputs.run_agnes_generation && '1' || '0' }}
           AGNES_BASE_URL: ${{ vars.AGNES_BASE_URL || 'https://apihub.agnes-ai.com' }}
           REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
           VIDEO_BENCHMARK_ALLOW_PAID: ${{ inputs.allow_paid_video_benchmark && '1' || '0' }}
