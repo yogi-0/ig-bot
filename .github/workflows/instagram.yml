@@ -50,6 +50,9 @@ on:
         type: string
         default: ""
 
+  schedule:
+    - cron: "30 2 * * *" # Daily at 08:00 IST; discovery only
+
 permissions:
   contents: write
 
@@ -83,7 +86,7 @@ jobs:
         run: python -m unittest -q test_bot
       - name: Run bot
         env:
-          CONTENT_MODE: ${{ inputs.mode }}
+          CONTENT_MODE: ${{ github.event_name == 'schedule' && 'discover' || inputs.mode }}
           CONTENT_TOPIC: ${{ inputs.topic }}
           IG_PUBLISH_APPROVAL: ${{ inputs.publish_approval }}
           COMMENT_POST_COUNT: ${{ inputs.post_count }}
@@ -113,9 +116,10 @@ jobs:
           POLLINATIONSKEY: ${{ secrets.POLLINATIONSKEY }}
           IGACCESSTOKEN: ${{ secrets.IGACCESSTOKEN }}
           IGUSERID: ${{ secrets.IGUSERID }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python bot.py --mode "$CONTENT_MODE" --topic "$CONTENT_TOPIC" --posts "$COMMENT_POST_COUNT"
       - name: Save viral discovery report
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'discover'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'discover')
         uses: actions/upload-artifact@v4
         with:
           name: viral-discovery-report
