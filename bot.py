@@ -21,6 +21,7 @@ from PIL import Image, ImageOps
 
 from viral_discovery import (
     DEFAULT_HASHTAGS,
+    add_historical_signals,
     build_discovery_report,
     discover_instagram_hashtags,
     fetch_google_trends,
@@ -548,6 +549,7 @@ def discover_viral_content(per_hashtag=10):
     )
     output_dir = ROOT / "discovery"
     output_dir.mkdir(exist_ok=True)
+    add_historical_signals(report, output_dir / "history.jsonl")
     (output_dir / "viral_discovery.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
