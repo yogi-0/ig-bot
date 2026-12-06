@@ -145,6 +145,19 @@ confirmation is absent. Do not put access tokens or API keys in workflow inputs.
 
 
 
+## Agnes Omnimodal benchmark
+
+The separate **Cloud video provider benchmark** workflow also probes Agnes beyond video generation:
+
+- **Text / vision-language:** `agnes-2.5-flash` for a short Devanagari-Hinglish Reel script and image understanding.
+- **Image:** `agnes-image-2.5-flash` for a 1K, 9:16 scene image.
+- **Video:** `agnes-video-2.5-flash` for a separate 720P text-to-video clip.
+- Outputs include latency, model response, image/video artifacts, and a machine-readable report.
+
+This is an isolated benchmark. It does not change the production Reel generator, TTS provider, or publishing workflow. It does not auto-select Agnes models. Image-to-video reference consistency, synchronized audio-video, and standalone TTS are explicitly not treated as supported until their model-specific request schemas and actual outputs are verified.
+
+Configure the GitHub Actions secret `AGNES_API_KEY`. The optional `AGNES_BASE_URL` variable defaults to `https://apihub.agnes-ai.com`; the script adds `/v1` for OpenAI-compatible text and image calls. The video adapter uses the API root. Keep the paid Replicate checkbox disabled for Agnes-only testing. Confirm current model access, free quotas, and billing in the Agnes Platform console before running; public promotions and limits can change.
+
 ## Cloud video provider benchmark
 
 Run **Actions → Cloud video provider benchmark → Run workflow** to compare cloud-generated clips without changing the production Reel renderer. The benchmark uses one shared 5-second vertical prompt and saves MP4 clips plus JSON/Markdown metadata as a seven-day artifact.
