@@ -143,3 +143,16 @@ that artifact, start a separate manual workflow run using `image` or `reel` and 
 exactly `APPROVE` into the `publish_approval` input. Publishing is blocked if that
 confirmation is absent. Do not put access tokens or API keys in workflow inputs.
 
+
+
+## Cloud video provider benchmark
+
+Run **Actions → Cloud video provider benchmark → Run workflow** to compare cloud-generated clips without changing the production Reel renderer. The benchmark uses one shared 5-second vertical prompt and saves MP4 clips plus JSON/Markdown metadata as a seven-day artifact.
+
+### Configure provider access
+
+- Add the Agnes API key as the repository Actions secret `AGNES_API_KEY`. The benchmark calls `agnes-video-2.5-flash` at 720P. Its free promotion is limited-time and must be confirmed in the Agnes console before running.
+- Optionally add `REPLICATE_API_TOKEN`. Replicate is disabled by default because API free-run availability is not guaranteed. Enable the workflow's **allow paid video benchmark** input only if you accept possible charges.
+- Never paste API keys into source code, workflow inputs, or chat.
+
+The benchmark does not publish, does not touch production Reel assets, and does not automatically select a winner. Review the downloaded clips for motion quality, consistency, prompt adherence, portrait framing, artifacts, and watermarks. Provider pricing and quotas can change; check the provider console after each run.
