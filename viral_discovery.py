@@ -382,7 +382,7 @@ def render_markdown(report):
     for heading, key in (("Google Trends India", "google_trends"), ("Reddit discussions", "reddit_discussions"), ("Google News", "news_candidates")):
         lines.extend(["", f"## {heading}", ""])
         for item in report.get(key, [])[:20]:
-            lines.append(f"- [{item['title']}]({item['url']})")
+            lines.append(f"- [{item['title']}]({item.get('url', '#')})")
         if not report.get(key):
             lines.append("No results returned.")
     lines.extend(["", "## Manually submitted Instagram references", ""])
