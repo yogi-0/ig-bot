@@ -526,16 +526,20 @@ def discover_viral_content(per_hashtag=10):
     trends = []
     try:
         trends = fetch_google_trends()
-    except (requests.RequestException, ValueError):
+    except (requests.RequestException, ValueError, ET.ParseError):
         errors.append({"source": "google_trends_india", "error": "FeedUnavailable"})
 
     reddit, reddit_errors = fetch_reddit_trends()
     errors.extend(reddit_errors)
 
-    youtube, youtube_errors = fetch_youtube_popular(
-        os.getenv("YOUTUBE_API_KEY", "").strip()
-    )
-    errors.extend(youtube_errors)
+    try:
+        youtube, youtube_errors = fetch_youtube_popular(
+            os.getenv("YOUTUBE_API_KEY", "").strip()
+        )
+        errors.extend(youtube_errors)
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        youtube = []
+        errors.append({"source": "youtube", "error": "ApiUnavailableOrInvalidResponse"})
 
     manual = load_manual_references(ROOT / "trend_sources.json")
     report = build_discovery_report(
