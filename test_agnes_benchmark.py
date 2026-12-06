@@ -47,11 +47,12 @@ class AgnesVideoRetryTests(unittest.TestCase):
 class AgnesVisionTests(unittest.TestCase):
     def test_vision_uses_local_image_as_data_url(self):
         png = bytes([137, 80, 78, 71, 13, 10, 26, 10]) + b"0" * 100
+        testcase = self
         class Completions:
             def create(self, **kwargs):
                 image_url = kwargs["messages"][0]["content"][1]["image_url"]["url"]
-                self.assertTrue(image_url.startswith("data:image/png;base64,"))
-                self.assertEqual(base64.b64decode(image_url.split(",", 1)[1]), png)
+                testcase.assertTrue(image_url.startswith("data:image/png;base64,"))
+                testcase.assertEqual(base64.b64decode(image_url.split(",", 1)[1]), png)
                 return Mock(choices=[Mock(message=Mock(content="A lunar scene."))])
         client = Mock(chat=Mock(completions=Completions()))
         with tempfile.TemporaryDirectory() as tmp:
